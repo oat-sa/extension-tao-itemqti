@@ -222,8 +222,12 @@ class QtiCreator extends tao_actions_CommonModule
                         continue;
                     }
 
+                    $identifier = strpos($uri, self::MEDIA_BROWSER_SCHEME) === 0
+                        ? substr($uri, strlen(self::MEDIA_BROWSER_SCHEME))
+                        : $uri;
+
                     $displayNames[$uri] = $this->getStylesheetDisplayName(
-                        new core_kernel_classes_Resource($uri)
+                        new core_kernel_classes_Resource(tao_helpers_Uri::decode($identifier))
                     );
                 } catch (\Throwable $e) {
                     continue;
@@ -368,7 +372,7 @@ class QtiCreator extends tao_actions_CommonModule
         foreach ($item->getStylesheets() as $stylesheet) {
             $href = (string) $stylesheet->getAttributeValue('href');
 
-            if (strpos($href, 'taomedia://mediamanager/') !== 0) {
+            if ($this->isExternalStyleSheetReference($href)) {
                 continue;
             }
 
@@ -413,6 +417,23 @@ class QtiCreator extends tao_actions_CommonModule
         $link = (string) ($info['link'] ?? $info['filePath'] ?? $href);
 
         return strtolower(substr($link, -4)) === '.css';
+    }
+
+    /**
+     * Stylesheets pointing outside the item directory and the media library (https:, data:, //host) cannot be
+     * validated locally, they are kept as they are.
+     */
+    private function isExternalStyleSheetReference(string $href): bool
+    {
+        if (strpos($href, self::MEDIA_BROWSER_SCHEME) === 0) {
+            return false;
+        }
+
+        if (strpos($href, '//') === 0) {
+            return true;
+        }
+
+        return parse_url($href, PHP_URL_SCHEME) !== null;
     }
 
     public function getFile()

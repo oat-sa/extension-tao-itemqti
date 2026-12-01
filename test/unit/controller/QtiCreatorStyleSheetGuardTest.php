@@ -42,7 +42,7 @@ class QtiCreatorStyleSheetGuardTest extends TestCase
     /**
      * @dataProvider nonLibraryStylesheetProvider
      */
-    public function testNonLibraryStyleSheetsAreNotChecked(string $href): void
+    public function testExternalStyleSheetsAreNotChecked(string $href): void
     {
         $this->invokeGuard($this->createController(), $href);
 
@@ -52,10 +52,36 @@ class QtiCreatorStyleSheetGuardTest extends TestCase
     public function nonLibraryStylesheetProvider(): array
     {
         return [
-            'relative path' => ['styles/item.css'],
             'http url' => ['http://example.test/styles/item.css'],
             'https url' => ['https://example.test/styles/item.css'],
+            'protocol relative' => ['//cdn.example.test/item.css'],
             'other scheme' => ['data:text/css;base64,Ym9keXt9'],
+        ];
+    }
+
+    /**
+     * @dataProvider styleSheetReferenceProvider
+     */
+    public function testStyleSheetReferenceClassification(string $href, bool $expectedExternal): void
+    {
+        $controller = $this->createController();
+        $method = new ReflectionMethod(QtiCreator::class, 'isExternalStyleSheetReference');
+        $method->setAccessible(true);
+
+        $this->assertSame($expectedExternal, $method->invoke($controller, $href));
+    }
+
+    public function styleSheetReferenceProvider(): array
+    {
+        return [
+            'local file' => ['styles/item.css', false],
+            'local file with dot prefix' => ['./styles/item.css', false],
+            'local absolute path' => ['/styles/item.css', false],
+            'media library asset' => ['taomedia://mediamanager/https_2_example_0_org_1_item_0_css', false],
+            'http url' => ['http://example.test/styles/item.css', true],
+            'https url' => ['https://example.test/styles/item.css', true],
+            'protocol relative url' => ['//cdn.example.test/styles/item.css', true],
+            'data uri' => ['data:text/css;base64,Ym9keXt9', true],
         ];
     }
 
