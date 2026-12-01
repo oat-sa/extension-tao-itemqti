@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2026 (original work) Open Assessment Technologies SA;
  */
@@ -39,6 +39,9 @@ class CssAssetHandler implements AssetHandler
     use ServiceLocatorAwareTrait;
 
     private const MIME_TYPE = 'text/css';
+
+    /** @see \oat\taoQtiItem\model\Export\AbstractQTIItemExporter::CSS_FILE_NAME */
+    private const CUSTOM_STYLESHEET_FILE_NAME = 'tao-user-styles.css';
 
     /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
     private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
@@ -69,6 +72,7 @@ class CssAssetHandler implements AssetHandler
             !$this->mediaSource
             || !$this->isItemStylesheet($relativePath)
             || !$this->isCss($relativePath)
+            || $this->isItemCustomStylesheet($relativePath)
         ) {
             return false;
         }
@@ -174,6 +178,14 @@ class CssAssetHandler implements AssetHandler
     private function isCss(string $relativePath): bool
     {
         return strtolower(pathinfo($relativePath, PATHINFO_EXTENSION)) === 'css';
+    }
+
+    /**
+     * The item's own custom CSS is edited in place by the style editor and stays in the item directory.
+     */
+    private function isItemCustomStylesheet(string $relativePath): bool
+    {
+        return basename(str_replace('\\', '/', $relativePath)) === self::CUSTOM_STYLESHEET_FILE_NAME;
     }
 
     private function isPassageStylesheet(string $relativePath): bool

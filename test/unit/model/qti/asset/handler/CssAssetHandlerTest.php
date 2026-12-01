@@ -13,7 +13,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2026 (original work) Open Assessment Technologies SA;
  */
@@ -32,8 +32,6 @@ use oat\search\base\QueryBuilderInterface;
 use oat\search\base\QueryInterface;
 use oat\search\base\SearchGateWayInterface;
 use oat\tao\model\media\MediaManagement;
-use oat\taoMediaManager\model\MediaSource;
-use oat\taoMediaManager\model\TaoMediaOntology;
 use oat\taoQtiItem\model\qti\asset\handler\CssAssetHandler;
 use oat\taoQtiItem\model\qti\Item;
 use oat\taoQtiItem\model\qti\Stylesheet;
@@ -48,6 +46,12 @@ use tao_helpers_Uri;
 class CssAssetHandlerTest extends TestCase
 {
     use ServiceManagerMockTrait;
+
+    /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
+    private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::CLASS_URI_MEDIA_ROOT */
+    private const MEDIA_ROOT_CLASS_URI = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#Media';
 
     /** @var CssAssetHandler */
     private $handler;
@@ -67,10 +71,6 @@ class CssAssetHandlerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-
-        if (!interface_exists(TaoMediaOntology::class)) {
-            $this->markTestSkipped('The media manager extension is not installed.');
-        }
 
         $this->originalServiceManager = ServiceManager::getServiceManager();
         $this->mediaSource = $this->createMock(MediaManagement::class);
@@ -126,7 +126,7 @@ class CssAssetHandlerTest extends TestCase
         $result = $this->handler->handle($absolutePath, 'styles/theme.css');
 
         $this->assertSame(
-            MediaSource::SCHEME_NAME . tao_helpers_Uri::encode($candidateUri),
+            self::MEDIA_BROWSER_SCHEME . tao_helpers_Uri::encode($candidateUri),
             $result['uri']
         );
     }
@@ -190,6 +190,20 @@ class CssAssetHandlerTest extends TestCase
         $this->assertFalse($this->handler->isApplicable('styles/theme.png'));
     }
 
+    public function testItemStyleSheetIsApplicable(): void
+    {
+        $this->handler->setQtiModel($this->createQtiModel([], 'styles/theme.css'));
+
+        $this->assertTrue($this->handler->isApplicable('styles/theme.css'));
+    }
+
+    public function testItemCustomStyleSheetIsNotApplicable(): void
+    {
+        $this->handler->setQtiModel($this->createQtiModel([], 'style/custom/tao-user-styles.css'));
+
+        $this->assertFalse($this->handler->isApplicable('style/custom/tao-user-styles.css'));
+    }
+
     public function testIsApplicableReturnsFalseForPassageStylesheet(): void
     {
         $relativePath = 'passages/css/theme.css';
@@ -244,7 +258,7 @@ class CssAssetHandlerTest extends TestCase
         $this->search->method('query')->willReturn($queryBuilder);
         $this->search
             ->method('searchType')
-            ->with($queryBuilder, TaoMediaOntology::CLASS_URI_MEDIA_ROOT, true)
+            ->with($queryBuilder, self::MEDIA_ROOT_CLASS_URI, true)
             ->willReturn($criteria);
         $this->search->method('getGateway')->willReturn($gateway);
         $gateway->method('search')->with($queryBuilder)->willReturn($candidates);
