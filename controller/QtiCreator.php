@@ -38,11 +38,11 @@ use oat\tao\model\featureFlag\FeatureFlagConfigSwitcher;
 use oat\tao\model\http\HttpJsonResponseTrait;
 use oat\tao\model\IdentifierGenerator\Generator\IdentifierGeneratorInterface;
 use oat\tao\model\IdentifierGenerator\Generator\IdentifierGeneratorProxy;
+use oat\tao\model\media\MediaBrowser;
 use oat\tao\model\media\MediaService;
 use oat\tao\model\TaoOntology;
 use oat\taoItems\model\event\ItemCreatedEvent;
 use oat\taoItems\model\media\ItemMediaResolver;
-use oat\taoMediaManager\model\TaoMediaOntology;
 use oat\taoQtiItem\helpers\Authoring;
 use oat\taoQtiItem\model\CreatorConfig;
 use oat\taoQtiItem\model\event\ItemCreatorLoad;
@@ -74,6 +74,15 @@ class QtiCreator extends tao_actions_CommonModule
 {
     use OntologyAwareTrait;
     use HttpJsonResponseTrait;
+
+    /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
+    private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::CLASS_URI_MEDIA_ROOT */
+    private const MEDIA_ROOT_CLASS_URI = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#Media';
+
+    /** Id under which the media library is registered in {@see MediaService} */
+    private const MEDIA_BROWSER_SOURCE_ID = 'mediamanager';
 
     /**
      * @return EventManager
@@ -185,11 +194,9 @@ class QtiCreator extends tao_actions_CommonModule
     {
         $displayNames = [];
 
-        $mediaSourceClass = \oat\taoMediaManager\model\MediaSource::class;
-        if (
-            !class_exists($mediaSourceClass)
-            || !\common_ext_ExtensionsManager::singleton()->isEnabled('taoMediaManager')
-        ) {
+        $mediaBrowser = $this->getMediaBrowser();
+
+        if ($mediaBrowser === null) {
             $this->returnJson($displayNames);
             return;
         }
@@ -203,15 +210,13 @@ class QtiCreator extends tao_actions_CommonModule
         }
 
         try {
-            $mediaSource = new $mediaSourceClass();
-
             foreach ($uris as $uri) {
                 if (!is_string($uri) || $uri === '') {
                     continue;
                 }
 
                 try {
-                    $fileInfo = $mediaSource->getFileInfo($uri);
+                    $fileInfo = $mediaBrowser->getFileInfo($uri);
 
                     if (!isset($fileInfo['name']) || $fileInfo['name'] === '') {
                         continue;
@@ -259,27 +264,22 @@ class QtiCreator extends tao_actions_CommonModule
             );
             $returnValue['languagesList'] = $availableLangs;
 
-            $mediaSourceClass = \oat\taoMediaManager\model\MediaSource::class;
-            if (
-                $item
-                && class_exists($mediaSourceClass)
-                && \common_ext_ExtensionsManager::singleton()->isEnabled('taoMediaManager')
-            ) {
-                try {
-                    $mediaSource = new $mediaSourceClass();
+            $mediaBrowser = $this->getMediaBrowser();
 
+            if ($item && $mediaBrowser !== null) {
+                try {
                     foreach ($item->getStylesheets() as $stylesheet) {
                         $href = (string) $stylesheet->getAttributeValue('href');
 
-                        if (strpos($href, $mediaSourceClass::SCHEME_NAME) !== 0) {
+                        if (strpos($href, self::MEDIA_BROWSER_SCHEME) !== 0) {
                             continue;
                         }
 
                         try {
                             $uri = tao_helpers_Uri::decode(
-                                substr($href, strlen($mediaSourceClass::SCHEME_NAME))
+                                substr($href, strlen(self::MEDIA_BROWSER_SCHEME))
                             );
-                            $fileInfo = $mediaSource->getFileInfo($uri);
+                            $fileInfo = $mediaBrowser->getFileInfo($uri);
 
                             if (isset($fileInfo['name']) && $fileInfo['name'] !== '') {
                                 $returnValue['stylesheetLabels'][$href] = $this->getStylesheetDisplayName(
@@ -526,7 +526,7 @@ class QtiCreator extends tao_actions_CommonModule
     private function getStylesheetDisplayName(core_kernel_classes_Resource $resource): string
     {
         $label = (string) $resource->getLabel();
-        $rootUri = TaoMediaOntology::CLASS_URI_MEDIA_ROOT;
+        $rootUri = self::MEDIA_ROOT_CLASS_URI;
 
         $buildChain = function (core_kernel_classes_Class $class, array $visited) use (&$buildChain, $rootUri) {
             $classUri = $class->getUri();
@@ -574,6 +574,15 @@ class QtiCreator extends tao_actions_CommonModule
         }
 
         return $label;
+    }
+
+    private function getMediaBrowser(): ?MediaBrowser
+    {
+        try {
+            return MediaService::singleton()->getMediaSource(self::MEDIA_BROWSER_SOURCE_ID);
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     private function getUpdatedItemEventDispatcher(): UpdatedItemEventDispatcher

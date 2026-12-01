@@ -29,8 +29,6 @@ use oat\search\helper\SupportedOperatorHelper;
 use oat\tao\helpers\FileUploadException;
 use oat\tao\model\media\MediaManagement;
 use oat\tao\model\media\MediaService;
-use oat\taoMediaManager\model\MediaSource;
-use oat\taoMediaManager\model\TaoMediaOntology;
 use oat\taoQtiItem\model\qti\Item;
 use oat\taoQtiItem\model\qti\XInclude;
 use tao_helpers_Uri;
@@ -41,6 +39,15 @@ class CssAssetHandler implements AssetHandler
     use ServiceLocatorAwareTrait;
 
     private const MIME_TYPE = 'text/css';
+
+    /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
+    private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::CLASS_URI_MEDIA_ROOT */
+    private const MEDIA_ROOT_CLASS_URI = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#Media';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::PROPERTY_MIME_TYPE */
+    private const MEDIA_MIME_TYPE_PROPERTY = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#mimeType';
 
     /** @var MediaManagement */
     private $mediaSource;
@@ -103,8 +110,8 @@ class CssAssetHandler implements AssetHandler
      */
     private function ensureCssMimeType(string $uri): void
     {
-        if (strpos($uri, MediaSource::SCHEME_NAME) === 0) {
-            $uri = tao_helpers_Uri::decode(substr($uri, strlen(MediaSource::SCHEME_NAME)));
+        if (strpos($uri, self::MEDIA_BROWSER_SCHEME) === 0) {
+            $uri = tao_helpers_Uri::decode(substr($uri, strlen(self::MEDIA_BROWSER_SCHEME)));
         }
 
         $resource = new core_kernel_classes_Resource($uri);
@@ -113,7 +120,7 @@ class CssAssetHandler implements AssetHandler
             return;
         }
 
-        $property = $this->getProperty(TaoMediaOntology::PROPERTY_MIME_TYPE);
+        $property = $this->getProperty(self::MEDIA_MIME_TYPE_PROPERTY);
         $mime = strtolower(trim(explode(';', (string) $resource->getOnePropertyValue($property))[0]));
 
         if ($mime !== self::MIME_TYPE) {
@@ -199,12 +206,12 @@ class CssAssetHandler implements AssetHandler
         $queryBuilder = $complexSearch->query();
         $criteria = $complexSearch->searchType(
             $queryBuilder,
-            TaoMediaOntology::CLASS_URI_MEDIA_ROOT,
+            self::MEDIA_ROOT_CLASS_URI,
             true
         );
         $criteria->addCriterion(OntologyRdfs::RDFS_LABEL, SupportedOperatorHelper::EQUAL, $fileName);
         $criteria->addCriterion(
-            TaoMediaOntology::PROPERTY_MIME_TYPE,
+            self::MEDIA_MIME_TYPE_PROPERTY,
             SupportedOperatorHelper::EQUAL,
             self::MIME_TYPE
         );
@@ -244,6 +251,6 @@ class CssAssetHandler implements AssetHandler
 
     private function buildUri(object $candidate): string
     {
-        return MediaSource::SCHEME_NAME . tao_helpers_Uri::encode($candidate->getUri());
+        return self::MEDIA_BROWSER_SCHEME . tao_helpers_Uri::encode($candidate->getUri());
     }
 }
