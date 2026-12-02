@@ -348,8 +348,9 @@ class AssetManager
         }
 
         $replaced = preg_replace_callback(
-            '~(?P<prefix>(?i:url)\(\s*)(?P<quote>[\"\']?)' . self::REFERENCE_PATH_PREFIX . $target
-            . '\k<quote>(?P<suffix>\s*\))~',
+            '~(?P<prefix>(?i:url)\(\s*)'
+            . '(?P<quote>&quot;|&#0*34;|&#x0*22;|&#0*39;|&#x0*27;|&apos;|[\\"\']?)'
+            . self::REFERENCE_PATH_PREFIX . $target . '\k<quote>(?P<suffix>\s*\))~',
             static function (array $match) use ($uri): string {
                 return $match['prefix'] . $match['quote'] . $uri . $match['quote'] . $match['suffix'];
             },

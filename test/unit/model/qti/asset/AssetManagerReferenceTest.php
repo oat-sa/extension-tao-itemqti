@@ -84,6 +84,21 @@ XML;
         );
     }
 
+    public function testRewritesUrlReferencesWhateverTheQuoting(): void
+    {
+        $references = [
+            'url("css/theme.css")' => 'url("' . self::MEDIA_URI . '")',
+            "url('css/theme.css')" => "url('" . self::MEDIA_URI . "')",
+            'url(css/theme.css)' => 'url(' . self::MEDIA_URI . ')',
+            'url(&quot;css/theme.css&quot;)' => 'url(&quot;' . self::MEDIA_URI . '&quot;)',
+            'url(&#39;css/theme.css&#39;)' => 'url(&#39;' . self::MEDIA_URI . '&#39;)',
+        ];
+
+        foreach ($references as $content => $expected) {
+            $this->assertSame($expected, $this->importAssets($content));
+        }
+    }
+
     private function importAssets(
         string $content,
         string $uri = self::MEDIA_URI,
