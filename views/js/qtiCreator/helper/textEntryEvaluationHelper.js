@@ -494,21 +494,23 @@ define([
     /**
      * Keep each text-entry response declaration aligned with its lexical field.
      * Variants are used by response processing, while only the canonical field
-     * value is the correct response for the corresponding input. When there are
-     * more text entries than lexicon fields, canonicals repeat in creation order.
+     * value is the correct response for the corresponding input. Lexical fields
+     * follow UI order (top-to-bottom); text entries follow item-body document order.
+     * When there are more text entries than lexical fields, canonicals repeat from
+     * the start of that UI list.
      *
      * @param {Object} interaction
      * @param {Object[]} lexicalGroups
      */
     const syncCorrectResponses = function syncCorrectResponses(interaction, lexicalGroups) {
-        const groupsInCreationOrder = getScorableLexicalGroups(lexicalGroups.slice().reverse());
+        const groupsInUiOrder = getScorableLexicalGroups(lexicalGroups);
 
-        if (!groupsInCreationOrder.length) {
+        if (!groupsInUiOrder.length) {
             return;
         }
 
         _.forEach(getItemTextEntries(interaction), (textEntry, index) => {
-            const group = groupsInCreationOrder[index % groupsInCreationOrder.length];
+            const group = groupsInUiOrder[index % groupsInUiOrder.length];
             const response = _.isFunction(textEntry.getResponseDeclaration)
                 ? textEntry.getResponseDeclaration()
                 : null;

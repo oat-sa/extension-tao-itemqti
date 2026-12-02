@@ -691,7 +691,7 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         assert.ok(item.responseProcessing.xml.indexOf('caseSensitive="true"') > -1);
     });
 
-    QUnit.test('uses the first lexical fields in creation order for correct responses', assert => {
+    QUnit.test('uses lexical fields in UI order for correct responses', assert => {
         const firstEntry = createTextEntry(null);
         const secondEntry = createTextEntry(null);
         const responseDeclarations = [
@@ -735,11 +735,11 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
             ]
         });
 
-        assert.deepEqual(responseDeclarations[0].getCorrect(), ['test1']);
+        assert.deepEqual(responseDeclarations[0].getCorrect(), ['test3']);
         assert.deepEqual(responseDeclarations[1].getCorrect(), ['test2']);
     });
 
-    QUnit.test('reuses lexical fields in creation order when there are more text entries', assert => {
+    QUnit.test('reuses lexical fields in UI order when there are more text entries', assert => {
         const entries = [createTextEntry(null), createTextEntry(null), createTextEntry(null)];
         const responseDeclarations = entries.map(() => ({
             correct: null,
@@ -770,9 +770,9 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
             ]
         });
 
-        assert.deepEqual(responseDeclarations[0].getCorrect(), ['111']);
-        assert.deepEqual(responseDeclarations[1].getCorrect(), ['222']);
-        assert.deepEqual(responseDeclarations[2].getCorrect(), ['111']);
+        assert.deepEqual(responseDeclarations[0].getCorrect(), ['222']);
+        assert.deepEqual(responseDeclarations[1].getCorrect(), ['111']);
+        assert.deepEqual(responseDeclarations[2].getCorrect(), ['222']);
     });
 
     QUnit.test('enabling UMFI clears map-response mapping from text entry declarations', assert => {
@@ -842,8 +842,56 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         assert.deepEqual(firstResponse.mapEntries, {});
         assert.deepEqual(secondResponse.mapEntries, {});
         assert.deepEqual(secondResponse.mappingAttributes, {});
-        assert.deepEqual(firstResponse.getCorrect(), ['test11']);
-        assert.deepEqual(secondResponse.getCorrect(), ['test22']);
+        assert.deepEqual(firstResponse.getCorrect(), ['test22']);
+        assert.deepEqual(secondResponse.getCorrect(), ['test11']);
+    });
+
+    QUnit.test('maps UI-order lexical fields to text entries in document order', assert => {
+        const firstEntry = createTextEntry(null);
+        const secondEntry = createTextEntry(null);
+        const responseDeclarations = [
+            {
+                correct: null,
+                setCorrect: function (value) {
+                    this.correct = Array.isArray(value) ? value : [value];
+                },
+                getCorrect: function () {
+                    return this.correct;
+                }
+            },
+            {
+                correct: null,
+                setCorrect: function (value) {
+                    this.correct = Array.isArray(value) ? value : [value];
+                },
+                getCorrect: function () {
+                    return this.correct;
+                }
+            }
+        ];
+
+        firstEntry.attr('responseIdentifier', 'RESPONSE_1');
+        secondEntry.attr('responseIdentifier', 'RESPONSE');
+        firstEntry.getResponseDeclaration = function () {
+            return responseDeclarations[0];
+        };
+        secondEntry.getResponseDeclaration = function () {
+            return responseDeclarations[1];
+        };
+
+        createItem([firstEntry, secondEntry]);
+
+        evaluationHelper.persistEvaluationConfig(firstEntry, {
+            evaluateAsUmfi: true,
+            lexicalGroups: [
+                { identifier: 'GROUP_3', canonical: 'string3', synonyms: ['string3'] },
+                { identifier: 'GROUP_2', canonical: 'string2', synonyms: ['string2'] },
+                { identifier: 'GROUP_1', canonical: 'string1', synonyms: ['string1'] }
+            ]
+        });
+
+        assert.deepEqual(responseDeclarations[0].getCorrect(), ['string3']);
+        assert.deepEqual(responseDeclarations[1].getCorrect(), ['string2']);
     });
 
     QUnit.test('UMFI max score is limited by text entry count when there are more lexical groups', assert => {
