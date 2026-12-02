@@ -353,6 +353,7 @@ class QtiCreator extends tao_actions_CommonModule
         );
 
         $config->setProperty('mediaSourcesUrl', $mediaSourcesUrl);
+        $config->setProperty('itemCommentsEnabled', $this->hasAccess('taoItems_actions_RestResourceComments', 'index'));
         $config->setProperty(
             'itemCommentsMentionsEnabled',
             $this->getPsrContainer()->get(TaskOrchestratorEmailService::class)->isConfigured()
