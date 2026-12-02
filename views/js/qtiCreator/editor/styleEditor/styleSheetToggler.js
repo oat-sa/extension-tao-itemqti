@@ -33,6 +33,7 @@ define([
 
     var $doc = $(document);
     var MEDIA_MANAGER_PREFIX = 'taomedia://mediamanager/';
+    var RENAME_PENDING = 'rename-pending';
     var normalizeMime = function (mime) {
         return String(mime || '').split(';')[0].trim().toLowerCase();
     };
@@ -379,6 +380,9 @@ define([
              */
             const saveLabel = function (trigger) {
                 const context = getContext(trigger);
+                if (context.li.attr(RENAME_PENDING) === 'true') {
+                    return false;
+                }
                 const cssUri = String(context.cssUri || '');
                 const title = $.trim(context.input.val());
 
@@ -392,6 +396,7 @@ define([
                         context.input.val(currentLabel);
                         context.input.hide();
                         context.labelBox.show();
+                        context.li.removeAttr(RENAME_PENDING);
                     };
 
                     if (!nextLabel) {
@@ -438,6 +443,7 @@ define([
                                     if (itemConfig.properties && itemConfig.properties.stylesheetLabels) {
                                         itemConfig.properties.stylesheetLabels[context.cssUri] = display;
                                     }
+                                    context.li.removeAttr(RENAME_PENDING);
                                 } else {
                                     _createInfoBox({
                                         message:
@@ -467,6 +473,7 @@ define([
                             });
                     };
 
+                    context.li.attr(RENAME_PENDING, 'true');
                     $.getJSON(urlUtil.route('index', 'ResourceRelations', 'tao'), {
                         type: 'media',
                         sourceId: assetUri
