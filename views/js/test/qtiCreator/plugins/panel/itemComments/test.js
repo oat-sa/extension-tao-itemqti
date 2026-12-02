@@ -11,7 +11,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2026 (original work) Open Assessment Technologies SA;
  */
@@ -23,6 +23,17 @@ define([
     'use strict';
 
     QUnit.module('API');
+
+    QUnit.test('denied comments access does not initialize the store or panel', function (assert) {
+        const itemCreator = creatorMock(null, { properties: { uri: 'urn:item:restricted', itemCommentsEnabled: false } });
+        const plugin = itemCommentsPlugin(itemCreator);
+        plugin.init();
+        assert.notOk(plugin.store, 'no automatic comments request');
+        assert.notOk(plugin.panel, 'no inaccessible panel');
+        assert.strictEqual($('#item-editor-item-mode-tabs [data-tab="comments"]').length, 0, 'comments tab removed');
+        assert.strictEqual($('#item-editor-item-property-bar').length, 1, 'properties preserved');
+        plugin.destroy();
+    });
 
     QUnit.test('factory', function (assert) {
         const itemCreator = creatorMock();

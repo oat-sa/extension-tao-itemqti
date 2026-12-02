@@ -24,6 +24,7 @@ namespace oat\taoQtiItem\test\unit\model\presentation\web;
 
 use core_kernel_classes_Resource;
 use core_kernel_persistence_ResourceInterface;
+use GuzzleHttp\Psr7\Utils;
 use InvalidArgumentException;
 use JsonException;
 use oat\generis\model\data\Ontology;
@@ -96,11 +97,13 @@ class UpdateMetadataRequestHandlerTest extends TestCase
 
         $this->request->expects($this->once())->method('getBody')
             ->willReturn(
-                '{
+                Utils::streamFor(
+                    '{
                             "resourceUri": "https://test.local/tao.rdf#rs-id",
                             "propertyUri": "https://test.local/tao.rdf#pr-id",
                             "value": "test"
                      }'
+                )
             );
 
         $input = $this->sut->handle($this->request);
@@ -133,11 +136,13 @@ class UpdateMetadataRequestHandlerTest extends TestCase
 
         $this->request->expects($this->once())->method('getBody')
             ->willReturn(
-                '{
+                Utils::streamFor(
+                    '{
                             "resourceUri": "INVALID",
                             "propertyUri": "https://test.local/tao.rdf#pr-id",
                             "value": "test"
                      }'
+                )
             );
 
         $this->sut->handle($this->request);
@@ -157,11 +162,13 @@ class UpdateMetadataRequestHandlerTest extends TestCase
 
         $this->request->expects($this->once())->method('getBody')
             ->willReturn(
-                '{
+                Utils::streamFor(
+                    '{
                             "resourceUri": "https://test.local/tao.rdf#rs-id",
                             "propertyUri": "INVALID",
                             "value": "test"
                      }'
+                )
             );
 
         $this->sut->handle($this->request);
@@ -178,7 +185,7 @@ class UpdateMetadataRequestHandlerTest extends TestCase
         );
 
         $this->request->expects($this->once())->method('getBody')
-            ->willReturn($requestBody);
+            ->willReturn(Utils::streamFor($requestBody));
 
         $this->sut->handle($this->request);
     }

@@ -49,6 +49,11 @@ define([
             const itemCreator = this.getHost();
             const config = itemCreator.getConfig() || {};
             const properties = config.properties || {};
+            if (properties.itemCommentsEnabled === false) {
+                $('#item-editor-item-mode-tabs [data-tab="comments"]').remove();
+                $('#item-editor-item-comments-bar').remove();
+                return;
+            }
             const itemUri = properties.uri || '';
             const mentionsEnabled = properties.itemCommentsMentionsEnabled === true;
             const plugin = this;
