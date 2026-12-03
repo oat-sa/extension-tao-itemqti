@@ -22,48 +22,26 @@ declare(strict_types=1);
 
 namespace oat\taoQtiItem\test\unit\model\qti\asset\handler;
 
-use core_kernel_classes_Resource;
-use oat\generis\model\data\Ontology;
-use oat\generis\model\data\RdfsInterface;
-use oat\generis\model\kernel\persistence\smoothsql\search\ComplexSearchService;
-use oat\generis\test\ServiceManagerMockTrait;
 use oat\oatbox\service\ServiceManager;
-use oat\search\base\QueryBuilderInterface;
-use oat\search\base\QueryInterface;
-use oat\search\base\SearchGateWayInterface;
 use oat\tao\model\media\MediaManagement;
+use oat\taoItems\model\media\MediaLibraryInterface;
 use oat\taoQtiItem\model\qti\asset\handler\CssAssetHandler;
 use oat\taoQtiItem\model\qti\Item;
 use oat\taoQtiItem\model\qti\Stylesheet;
 use oat\taoQtiItem\model\qti\XInclude;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Http\Message\StreamInterface;
+use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionProperty;
-use tao_helpers_Uri;
 
 class CssAssetHandlerTest extends TestCase
 {
-    use ServiceManagerMockTrait;
-
-    /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
-    private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
-
-    /** @see \oat\taoMediaManager\model\TaoMediaOntology::CLASS_URI_MEDIA_ROOT */
-    private const MEDIA_ROOT_CLASS_URI = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#Media';
-
     /** @var CssAssetHandler */
     private $handler;
 
     /** @var MediaManagement|MockObject */
     private $mediaSource;
-
-    /** @var ComplexSearchService|MockObject */
-    private $search;
-
-    /** @var ServiceManager */
-    private $originalServiceManager;
 
     /** @var string[] */
     private $temporaryFiles = [];
@@ -72,17 +50,13 @@ class CssAssetHandlerTest extends TestCase
     {
         parent::setUp();
 
-        $this->originalServiceManager = ServiceManager::getServiceManager();
         $this->mediaSource = $this->createMock(MediaManagement::class);
-        $this->search = $this->createMock(ComplexSearchService::class);
 
         $this->handler = (new ReflectionClass(CssAssetHandler::class))->newInstanceWithoutConstructor();
 
         $mediaSourceProperty = new ReflectionProperty(CssAssetHandler::class, 'mediaSource');
         $mediaSourceProperty->setAccessible(true);
         $mediaSourceProperty->setValue($this->handler, $this->mediaSource);
-
-        $this->configureServiceLocator();
     }
 
     protected function tearDown(): void
@@ -93,94 +67,89 @@ class CssAssetHandlerTest extends TestCase
             }
         }
 
-        ServiceManager::setServiceManager($this->originalServiceManager);
-
         parent::tearDown();
     }
 
-    public function testHandleReusesCandidateWithMatchingContentHash(): void
+    public function testHandleReusesAssetReturnedByMediaLibrary(): void
     {
         $content = '.item { color: red; }';
         $absolutePath = $this->createCssFile($content);
-        $candidateUri = 'http://example.test/tao.rdf#asset-1';
+        $assetUri = 'http://example.test/tao.rdf#asset-1';
 
-        $this->givenCandidates([$this->createCandidate($candidateUri)]);
-
-        $stream = $this->createMock(StreamInterface::class);
-        $stream->method('getContents')->willReturn($content);
-
-        $this->mediaSource
+        $mediaLibrary = $this->createMock(MediaLibraryInterface::class);
+        $mediaLibrary
             ->expects($this->once())
-            ->method('getFileInfo')
-            ->with($candidateUri)
-            ->willReturn(['link' => 'asset-1']);
-        $this->mediaSource
-            ->expects($this->once())
-            ->method('getFileStream')
-            ->with($candidateUri)
-            ->willReturn($stream);
+            ->method('findAssetUriByContent')
+            ->with('theme.css', 'text/css', $content)
+            ->willReturn($assetUri);
+        $mediaLibrary
+            ->expects($this->never())
+            ->method('ensureMimeType');
+
+        $this->handler->setServiceLocator($this->createServiceLocator($mediaLibrary));
+
         $this->mediaSource
             ->expects($this->never())
             ->method('add');
 
         $result = $this->handler->handle($absolutePath, 'styles/theme.css');
 
-        $this->assertSame(
-            self::MEDIA_BROWSER_SCHEME . tao_helpers_Uri::encode($candidateUri),
-            $result['uri']
-        );
+        $this->assertSame(['uri' => $assetUri], $result);
     }
 
-    public function testHandleAddsNewAssetWhenNoCandidateExists(): void
+    public function testHandleAddsNewAssetWhenMediaLibraryHasNoMatch(): void
     {
-        $absolutePath = $this->createCssFile('.item { color: blue; }');
+        $content = '.item { color: blue; }';
+        $absolutePath = $this->createCssFile($content);
         $targetClassPath = ['class' => 'http://example.test/tao.rdf#class'];
+        $newAssetUri = 'http://example.test/tao.rdf#new-asset';
 
-        $this->givenCandidates([]);
         $this->handler->setTargetClassPath($targetClassPath);
+
+        $mediaLibrary = $this->createMock(MediaLibraryInterface::class);
+        $mediaLibrary
+            ->expects($this->once())
+            ->method('findAssetUriByContent')
+            ->with('theme.css', 'text/css', $content)
+            ->willReturn(null);
+        $mediaLibrary
+            ->expects($this->once())
+            ->method('ensureMimeType')
+            ->with($newAssetUri, 'text/css');
+
+        $this->handler->setServiceLocator($this->createServiceLocator($mediaLibrary));
 
         $this->mediaSource
             ->expects($this->once())
             ->method('add')
             ->with($absolutePath, 'theme.css', json_encode($targetClassPath))
-            ->willReturn(['uri' => 'http://example.test/tao.rdf#new-asset']);
+            ->willReturn(['uri' => $newAssetUri]);
 
         $result = $this->handler->handle($absolutePath, 'styles/theme.css');
 
-        $this->assertSame('http://example.test/tao.rdf#new-asset', $result['uri']);
+        $this->assertSame(['uri' => $newAssetUri], $result);
     }
 
-    public function testHandleAddsNewAssetWhenCandidateContentDiffers(): void
+    public function testHandleAddsNewAssetWhenMediaLibraryIsNotRegistered(): void
     {
-        $absolutePath = $this->createCssFile('.item { color: blue; }');
-        $candidateUri = 'http://example.test/tao.rdf#asset-1';
+        $content = '.item { color: blue; }';
+        $absolutePath = $this->createCssFile($content);
         $targetClassPath = ['class' => 'http://example.test/tao.rdf#class'];
+        $newAssetUri = 'http://example.test/tao.rdf#new-asset';
 
-        $this->givenCandidates([$this->createCandidate($candidateUri)]);
         $this->handler->setTargetClassPath($targetClassPath);
 
-        $stream = $this->createMock(StreamInterface::class);
-        $stream->method('getContents')->willReturn('.item { color: red; }');
+        $this->handler->setServiceLocator($this->createServiceLocator(null));
 
-        $this->mediaSource
-            ->expects($this->once())
-            ->method('getFileInfo')
-            ->with($candidateUri)
-            ->willReturn(['link' => 'asset-1']);
-        $this->mediaSource
-            ->expects($this->once())
-            ->method('getFileStream')
-            ->with($candidateUri)
-            ->willReturn($stream);
         $this->mediaSource
             ->expects($this->once())
             ->method('add')
             ->with($absolutePath, 'theme.css', json_encode($targetClassPath))
-            ->willReturn(['uri' => 'http://example.test/tao.rdf#new-asset']);
+            ->willReturn(['uri' => $newAssetUri]);
 
         $result = $this->handler->handle($absolutePath, 'styles/theme.css');
 
-        $this->assertSame('http://example.test/tao.rdf#new-asset', $result['uri']);
+        $this->assertSame(['uri' => $newAssetUri], $result);
     }
 
     public function testIsApplicableReturnsFalseForNonCssRelativePath(): void
@@ -218,50 +187,34 @@ class CssAssetHandlerTest extends TestCase
         $this->assertFalse($this->handler->isApplicable($relativePath));
     }
 
-    private function configureServiceLocator(): void
+    private function createServiceLocator(?MediaLibraryInterface $mediaLibrary): ServiceManager
     {
-        // Stub the resource as missing so ensureCssMimeType() returns before writing; the MIME update is not asserted.
-        $resourceImplementation = $this->createMock(\core_kernel_persistence_ResourceInterface::class);
-        $resourceImplementation->method('getTypes')->willReturn([]);
+        $container = $this->createMock(ContainerInterface::class);
+        $container
+            ->method('has')
+            ->with(MediaLibraryInterface::SERVICE_ID)
+            ->willReturn($mediaLibrary !== null);
 
-        $rdfsInterface = $this->createMock(RdfsInterface::class);
-        $rdfsInterface->method('getResourceImplementation')->willReturn($resourceImplementation);
+        if ($mediaLibrary !== null) {
+            $container
+                ->method('get')
+                ->with(MediaLibraryInterface::SERVICE_ID)
+                ->willReturn($mediaLibrary);
+        } else {
+            $container
+                ->expects($this->never())
+                ->method('get');
+        }
 
-        $ontology = $this->createMock(Ontology::class);
-        $ontology->method('getRdfsInterface')->willReturn($rdfsInterface);
+        $serviceManager = $this->createMock(ServiceManager::class);
+        $serviceManager
+            ->method('getContainer')
+            ->willReturn($container);
+        $serviceManager
+            ->method('has')
+            ->willReturn(false);
 
-        $serviceManager = $this->getServiceManagerMock(
-            [
-                Ontology::SERVICE_ID => $ontology,
-                ComplexSearchService::SERVICE_ID => $this->search,
-            ]
-        );
-
-        ServiceManager::setServiceManager($serviceManager);
-        $this->handler->setServiceLocator($serviceManager);
-    }
-
-    private function createCandidate(string $uri): core_kernel_classes_Resource
-    {
-        $candidate = $this->createMock(core_kernel_classes_Resource::class);
-        $candidate->method('getUri')->willReturn($uri);
-
-        return $candidate;
-    }
-
-    private function givenCandidates(array $candidates): void
-    {
-        $queryBuilder = $this->createMock(QueryBuilderInterface::class);
-        $criteria = $this->createMock(QueryInterface::class);
-        $gateway = $this->createMock(SearchGateWayInterface::class);
-
-        $this->search->method('query')->willReturn($queryBuilder);
-        $this->search
-            ->method('searchType')
-            ->with($queryBuilder, self::MEDIA_ROOT_CLASS_URI, true)
-            ->willReturn($criteria);
-        $this->search->method('getGateway')->willReturn($gateway);
-        $gateway->method('search')->with($queryBuilder)->willReturn($candidates);
+        return $serviceManager;
     }
 
     private function createQtiModel(array $xIncludes, string $stylesheetHref): Item
