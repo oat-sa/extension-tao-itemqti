@@ -21,21 +21,36 @@
 namespace oat\taoQtiItem\model\qti\asset\handler;
 
 use Laminas\ServiceManager\ServiceLocatorAwareTrait;
+use core_kernel_classes_Resource;
+use oat\generis\model\kernel\persistence\smoothsql\search\ComplexSearchService;
+use oat\generis\model\OntologyAwareTrait;
+use oat\generis\model\OntologyRdfs;
+use oat\search\helper\SupportedOperatorHelper;
 use oat\tao\helpers\FileUploadException;
 use oat\tao\model\media\MediaManagement;
 use oat\tao\model\media\MediaService;
-use oat\taoItems\model\media\MediaLibraryInterface;
 use oat\taoQtiItem\model\qti\Item;
 use oat\taoQtiItem\model\qti\XInclude;
+use tao_helpers_Uri;
 
 class CssAssetHandler implements AssetHandler
 {
+    use OntologyAwareTrait;
     use ServiceLocatorAwareTrait;
 
     private const MIME_TYPE = 'text/css';
 
     /** @see \oat\taoQtiItem\model\Export\AbstractQTIItemExporter::CSS_FILE_NAME */
     private const CUSTOM_STYLESHEET_FILE_NAME = 'tao-user-styles.css';
+
+    /** @see \oat\taoMediaManager\model\MediaSource::SCHEME_NAME */
+    private const MEDIA_BROWSER_SCHEME = 'taomedia://mediamanager/';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::CLASS_URI_MEDIA_ROOT */
+    private const MEDIA_ROOT_CLASS_URI = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#Media';
+
+    /** @see \oat\taoMediaManager\model\TaoMediaOntology::PROPERTY_MIME_TYPE */
+    private const MEDIA_MIME_TYPE_PROPERTY = 'http://www.tao.lu/Ontologies/TAOMedia.rdf#mimeType';
 
     /** @var MediaManagement */
     private $mediaSource;
@@ -74,14 +89,13 @@ class CssAssetHandler implements AssetHandler
             throw new FileUploadException('Unable to read CSS asset "' . $absolutePath . '".');
         }
 
-        $mediaLibrary = $this->getMediaLibrary();
+        $contentHash = hash('sha256', $content);
 
-        if ($mediaLibrary !== null) {
-            $assetUri = $mediaLibrary->findAssetUriByContent($fileName, self::MIME_TYPE, $content);
+        $candidates = $this->findCandidates($fileName);
+        $matchingCandidate = $this->findMatchingCandidate($candidates, $contentHash);
 
-            if ($assetUri !== null) {
-                return ['uri' => $assetUri];
-            }
+        if ($matchingCandidate !== null) {
+            return ['uri' => $this->buildUri($matchingCandidate)];
         }
 
         $fileInfo = $this->mediaSource->add(
@@ -90,22 +104,32 @@ class CssAssetHandler implements AssetHandler
             json_encode($this->getTargetClassPath())
         );
 
-        if ($mediaLibrary !== null) {
-            $mediaLibrary->ensureMimeType((string) $fileInfo['uri'], self::MIME_TYPE);
-        }
+        $this->ensureCssMimeType((string) $fileInfo['uri']);
 
         return ['uri' => $fileInfo['uri']];
     }
 
-    private function getMediaLibrary(): ?MediaLibraryInterface
+    /**
+     * The media source derives the MIME type from the file, which is not guaranteed to be text/css.
+     */
+    private function ensureCssMimeType(string $uri): void
     {
-        $locator = $this->getServiceLocator();
-
-        if ($locator === null || !$locator->has(MediaLibraryInterface::SERVICE_ID)) {
-            return null;
+        if (strpos($uri, self::MEDIA_BROWSER_SCHEME) === 0) {
+            $uri = tao_helpers_Uri::decode(substr($uri, strlen(self::MEDIA_BROWSER_SCHEME)));
         }
 
-        return $locator->get(MediaLibraryInterface::SERVICE_ID);
+        $resource = new core_kernel_classes_Resource($uri);
+
+        if (!$resource->exists()) {
+            return;
+        }
+
+        $property = $this->getProperty(self::MEDIA_MIME_TYPE_PROPERTY);
+        $mime = strtolower(trim(explode(';', (string) $resource->getOnePropertyValue($property))[0]));
+
+        if ($mime !== self::MIME_TYPE) {
+            $resource->editPropertyValues($property, self::MIME_TYPE);
+        }
     }
 
     public function finalize()
@@ -186,5 +210,59 @@ class CssAssetHandler implements AssetHandler
         }
 
         return false;
+    }
+
+    private function findCandidates(string $fileName): array
+    {
+        $complexSearch = $this->getServiceLocator()->get(ComplexSearchService::SERVICE_ID);
+        $queryBuilder = $complexSearch->query();
+        $criteria = $complexSearch->searchType(
+            $queryBuilder,
+            self::MEDIA_ROOT_CLASS_URI,
+            true
+        );
+        $criteria->addCriterion(OntologyRdfs::RDFS_LABEL, SupportedOperatorHelper::EQUAL, $fileName);
+        $criteria->addCriterion(
+            self::MEDIA_MIME_TYPE_PROPERTY,
+            SupportedOperatorHelper::EQUAL,
+            self::MIME_TYPE
+        );
+        $queryBuilder->setCriteria($criteria);
+
+        $result = $complexSearch->getGateway()->search($queryBuilder);
+
+        if ($result instanceof \Traversable) {
+            return iterator_to_array($result, false);
+        }
+
+        return (array) $result;
+    }
+
+    private function findMatchingCandidate(array $candidates, string $contentHash): ?object
+    {
+        foreach ($candidates as $candidate) {
+            try {
+                $fileInfo = $this->mediaSource->getFileInfo($candidate->getUri());
+
+                if (!isset($fileInfo['link'])) {
+                    continue;
+                }
+
+                $stream = $this->mediaSource->getFileStream($candidate->getUri());
+
+                if (hash('sha256', $stream->getContents()) === $contentHash) {
+                    return $candidate;
+                }
+            } catch (\Throwable $exception) {
+                continue;
+            }
+        }
+
+        return null;
+    }
+
+    private function buildUri(object $candidate): string
+    {
+        return self::MEDIA_BROWSER_SCHEME . tao_helpers_Uri::encode($candidate->getUri());
     }
 }
