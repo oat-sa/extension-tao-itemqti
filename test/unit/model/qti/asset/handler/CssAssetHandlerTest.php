@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace oat\taoQtiItem\test\unit\model\qti\asset\handler;
 
-use oat\generis\test\ServiceManagerMockTrait;
 use oat\oatbox\service\ServiceManager;
 use oat\tao\model\media\MediaManagement;
 use oat\taoItems\model\media\MediaLibraryInterface;
@@ -32,21 +31,17 @@ use oat\taoQtiItem\model\qti\Stylesheet;
 use oat\taoQtiItem\model\qti\XInclude;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use ReflectionProperty;
 
 class CssAssetHandlerTest extends TestCase
 {
-    use ServiceManagerMockTrait;
-
     /** @var CssAssetHandler */
     private $handler;
 
     /** @var MediaManagement|MockObject */
     private $mediaSource;
-
-    /** @var ServiceManager */
-    private $originalServiceManager;
 
     /** @var string[] */
     private $temporaryFiles = [];
@@ -55,7 +50,6 @@ class CssAssetHandlerTest extends TestCase
     {
         parent::setUp();
 
-        $this->originalServiceManager = ServiceManager::getServiceManager();
         $this->mediaSource = $this->createMock(MediaManagement::class);
 
         $this->handler = (new ReflectionClass(CssAssetHandler::class))->newInstanceWithoutConstructor();
@@ -72,8 +66,6 @@ class CssAssetHandlerTest extends TestCase
                 unlink($temporaryFile);
             }
         }
-
-        ServiceManager::setServiceManager($this->originalServiceManager);
 
         parent::tearDown();
     }
@@ -94,12 +86,7 @@ class CssAssetHandlerTest extends TestCase
             ->expects($this->never())
             ->method('ensureMimeType');
 
-        $serviceManager = $this->getServiceManagerMock(
-            [
-                MediaLibraryInterface::SERVICE_ID => $mediaLibrary,
-            ]
-        );
-        $this->handler->setServiceLocator($serviceManager);
+        $this->handler->setServiceLocator($this->createServiceLocator($mediaLibrary));
 
         $this->mediaSource
             ->expects($this->never())
@@ -130,12 +117,7 @@ class CssAssetHandlerTest extends TestCase
             ->method('ensureMimeType')
             ->with($newAssetUri, 'text/css');
 
-        $serviceManager = $this->getServiceManagerMock(
-            [
-                MediaLibraryInterface::SERVICE_ID => $mediaLibrary,
-            ]
-        );
-        $this->handler->setServiceLocator($serviceManager);
+        $this->handler->setServiceLocator($this->createServiceLocator($mediaLibrary));
 
         $this->mediaSource
             ->expects($this->once())
@@ -157,8 +139,7 @@ class CssAssetHandlerTest extends TestCase
 
         $this->handler->setTargetClassPath($targetClassPath);
 
-        $serviceManager = $this->getServiceManagerMock([]);
-        $this->handler->setServiceLocator($serviceManager);
+        $this->handler->setServiceLocator($this->createServiceLocator(null));
 
         $this->mediaSource
             ->expects($this->once())
@@ -204,6 +185,36 @@ class CssAssetHandlerTest extends TestCase
         );
 
         $this->assertFalse($this->handler->isApplicable($relativePath));
+    }
+
+    private function createServiceLocator(?MediaLibraryInterface $mediaLibrary): ServiceManager
+    {
+        $container = $this->createMock(ContainerInterface::class);
+        $container
+            ->method('has')
+            ->with(MediaLibraryInterface::SERVICE_ID)
+            ->willReturn($mediaLibrary !== null);
+
+        if ($mediaLibrary !== null) {
+            $container
+                ->method('get')
+                ->with(MediaLibraryInterface::SERVICE_ID)
+                ->willReturn($mediaLibrary);
+        } else {
+            $container
+                ->expects($this->never())
+                ->method('get');
+        }
+
+        $serviceManager = $this->createMock(ServiceManager::class);
+        $serviceManager
+            ->method('getContainer')
+            ->willReturn($container);
+        $serviceManager
+            ->method('has')
+            ->willReturn(false);
+
+        return $serviceManager;
     }
 
     private function createQtiModel(array $xIncludes, string $stylesheetHref): Item

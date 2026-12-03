@@ -101,11 +101,19 @@ class CssAssetHandler implements AssetHandler
     {
         $locator = $this->getServiceLocator();
 
-        if ($locator === null || !$locator->has(MediaLibraryInterface::SERVICE_ID)) {
+        if ($locator === null) {
             return null;
         }
 
-        return $locator->get(MediaLibraryInterface::SERVICE_ID);
+        $container = method_exists($locator, 'getContainer') ? $locator->getContainer() : $locator;
+
+        if (!$container->has(MediaLibraryInterface::SERVICE_ID)) {
+            return null;
+        }
+
+        $mediaLibrary = $container->get(MediaLibraryInterface::SERVICE_ID);
+
+        return $mediaLibrary instanceof MediaLibraryInterface ? $mediaLibrary : null;
     }
 
     public function finalize()
