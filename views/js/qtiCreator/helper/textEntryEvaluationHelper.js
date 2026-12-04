@@ -276,6 +276,24 @@ define([
     };
 
     /**
+     * @param {Object} interaction
+     * @returns {Object|null}
+     */
+    const getDeletingContainerAncestor = function getDeletingContainerAncestor(interaction) {
+        let parent = interaction && interaction.parent;
+
+        while (parent) {
+            if (_.isFunction(parent.data) && parent.data('deleting')) {
+                return parent;
+            }
+
+            parent = parent.parent;
+        }
+
+        return null;
+    };
+
+    /**
      * Move feature data-* attrs onto the first TEI; strip them from all others.
      * Covers insert-before: attrs stay on the old TEI until this runs.
      *
@@ -283,7 +301,17 @@ define([
      * @returns {Object|null} primary text entry
      */
     const migrateFeatureDataAttributesToPrimary = function migrateFeatureDataAttributesToPrimary(interaction) {
-        const textEntries = getItemTextEntries(interaction);
+        const deletingContainer = getDeletingContainerAncestor(interaction);
+        const allTextEntries = getItemTextEntries(interaction);
+        const removedTextEntries = [];
+
+        if (deletingContainer) {
+            collectTextEntriesInDocumentOrder(deletingContainer, removedTextEntries, {});
+        }
+
+        const textEntries = deletingContainer
+            ? _.filter(allTextEntries, textEntry => !_.includes(removedTextEntries, textEntry))
+            : allTextEntries;
         const primaryTextEntry = getPrimaryTextEntry(textEntries);
 
         if (!primaryTextEntry) {
@@ -321,6 +349,12 @@ define([
      * @param {Object} interaction
      */
     const migrateFeatureDataAttributesBeforeRemoval = function migrateFeatureDataAttributesBeforeRemoval(interaction) {
+        if (getDeletingContainerAncestor(interaction)) {
+            // Container preflight already moved metadata to a surviving text entry.
+            migrateFeatureDataAttributesToPrimary(interaction);
+            return;
+        }
+
         const textEntries = getItemTextEntries(interaction);
 
         if (getPrimaryTextEntry(textEntries) !== interaction || textEntries.length < 2) {
@@ -335,6 +369,55 @@ define([
 
             if (!_.isUndefined(value) && value !== null) {
                 nextPrimaryTextEntry.attr(name, value);
+            }
+        });
+    };
+
+    /**
+     * Keep feature data when a container holding the primary text entry is removed.
+     *
+     * @param {Object} item
+     * @param {Object} container
+     */
+    const migrateFeatureDataAttributesBeforeContainerRemoval = function migrateFeatureDataAttributesBeforeContainerRemoval(
+        item,
+        container
+    ) {
+        if (!item || !container || isTextEntryElement(container)) {
+            return;
+        }
+
+        const removedTextEntries = [];
+        collectTextEntriesInDocumentOrder(container, removedTextEntries, {});
+
+        if (!removedTextEntries.length) {
+            return;
+        }
+
+        const sampleInteraction = {
+            getRootElement: function getRootElement() {
+                return item;
+            }
+        };
+        const textEntries = getItemTextEntries(sampleInteraction);
+        const primaryTextEntry = getPrimaryTextEntry(textEntries);
+
+        if (!primaryTextEntry || !_.includes(removedTextEntries, primaryTextEntry)) {
+            return;
+        }
+
+        const survivingTextEntry = _.find(textEntries, textEntry => !_.includes(removedTextEntries, textEntry));
+
+        if (!survivingTextEntry) {
+            return;
+        }
+
+        migrateFeatureDataAttributesToPrimary(sampleInteraction);
+        _.forEach(FEATURE_DATA_ATTRS, name => {
+            const value = primaryTextEntry.attr(name);
+
+            if (!_.isUndefined(value) && value !== null) {
+                survivingTextEntry.attr(name, value);
             }
         });
     };
@@ -849,7 +932,7 @@ define([
     };
 
     /**
-     * Remove response declarations that no remaining interaction references.
+     * Remove response declarations that no interaction or custom RP variable references.
      *
      * @param {Object} item
      */
@@ -878,6 +961,33 @@ define([
             },
             []
         );
+
+        const responseProcessing = item.responseProcessing;
+        if (
+            responseProcessing &&
+            responseProcessing.processingType === 'custom' &&
+            _.isString(responseProcessing.xml) &&
+            responseProcessing.xml.trim()
+        ) {
+            if (typeof DOMParser === 'undefined') {
+                return;
+            }
+
+            const responseProcessingDocument = new DOMParser().parseFromString(responseProcessing.xml, 'application/xml');
+
+            if (responseProcessingDocument.getElementsByTagName('parsererror').length) {
+                return;
+            }
+
+            _.forEach(responseProcessingDocument.getElementsByTagName('*'), node => {
+                const nodeName = node.localName || node.nodeName.split(':').pop();
+                const identifier = node.getAttribute('identifier');
+
+                if ((nodeName === 'variable' || nodeName === 'variableRef') && identifier) {
+                    responseIdentifiers.push(identifier);
+                }
+            });
+        }
 
         _.forEach(item.getResponses(), response => {
             if (
@@ -1620,6 +1730,7 @@ define([
         getPrimaryTextEntry,
         migrateFeatureDataAttributesToPrimary,
         migrateFeatureDataAttributesBeforeRemoval,
+        migrateFeatureDataAttributesBeforeContainerRemoval,
         FEATURE_DATA_ATTRS,
         syncTextContainersFromDom,
         removeOrphanResponseDeclarations,

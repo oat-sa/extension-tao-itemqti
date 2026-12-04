@@ -395,6 +395,73 @@ define([
         Element.unsetElement(primarySerial);
     });
 
+    QUnit.test('keeps feature data when deleting a container with the primary text entry', assert => {
+        const primaryEntry = createTextEntry(null, 'primary');
+        const survivingEntry = createTextEntry(null, 'survivor');
+        const removedContainer = {
+            serial: 'removed_container',
+            elements: { primary: primaryEntry },
+            bdy: '{{primary}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            },
+            data: function (name) {
+                return name === 'deleting';
+            }
+        };
+        const itemBody = {
+            elements: { removed_container: removedContainer, survivor: survivingEntry },
+            bdy: '{{removed_container}}{{survivor}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+        const featureData = {
+            'data-item-type': 'umfi-open',
+            'data-umfi-values': '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]',
+            'data-case-sensitive': 'true',
+            'data-allow-lexical-fields-on-scoring': 'true',
+            'data-scoring-model': '{"2":1}'
+        };
+
+        primaryEntry.getRootElement = function () {
+            return item;
+        };
+        primaryEntry.parent = removedContainer;
+        survivingEntry.getRootElement = function () {
+            return item;
+        };
+        Object.keys(featureData).forEach(name => primaryEntry.attr(name, featureData[name]));
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+        evaluationHelper.migrateFeatureDataAttributesBeforeRemoval(primaryEntry);
+
+        Object.keys(featureData).forEach(name => {
+            assert.strictEqual(
+                survivingEntry.attr(name),
+                featureData[name],
+                `${name} moves outside the removed container`
+            );
+        });
+    });
+
     QUnit.test('migrates feature data-* across nested text _container after insert-before', assert => {
         const originalFirst = createTextEntry(null);
         const insertedBefore = createTextEntry(null);
@@ -1011,6 +1078,8 @@ define([
             'RESPONSE_2',
             'RESPONSE_3',
             'RESPONSE_4',
+            'RESPONSE_5',
+            'RESPONSE_6',
             'CHOICE_RESPONSE'
         ];
         const responses = {};
@@ -1029,6 +1098,11 @@ define([
         item.getInteractions = function () {
             return [firstEntry, secondEntry, activeOtherInteraction];
         };
+        item.responseProcessing.processingType = 'custom';
+        item.responseProcessing.xml =
+            '<responseProcessing><variable identifier="RESPONSE_4"/>' +
+            '<variableRef identifier="RESPONSE_5"/>' +
+            '<!-- <variable identifier="RESPONSE_6"/> --></responseProcessing>';
         item.getResponses = function () {
             return responses;
         };
@@ -1043,15 +1117,15 @@ define([
 
         assert.deepEqual(
             removedIdentifiers.sort(),
-            ['RESPONSE', 'RESPONSE_1', 'RESPONSE_4'],
+            ['RESPONSE', 'RESPONSE_1', 'RESPONSE_6'],
             'only unused response declarations are removed'
         );
         assert.deepEqual(
             Object.keys(responses)
                 .map(serial => responses[serial].attr('identifier'))
                 .sort(),
-            ['CHOICE_RESPONSE', 'RESPONSE_2', 'RESPONSE_3'],
-            'declarations for current text and non-text interactions remain'
+            ['CHOICE_RESPONSE', 'RESPONSE_2', 'RESPONSE_3', 'RESPONSE_4', 'RESPONSE_5'],
+            'declarations referenced by interactions or custom RP remain'
         );
     });
 
