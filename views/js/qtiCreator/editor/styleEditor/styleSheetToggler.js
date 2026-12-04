@@ -34,6 +34,29 @@ define([
     var $doc = $(document);
     var MEDIA_MANAGER_PREFIX = 'taomedia://mediamanager/';
     var RENAME_PENDING = 'rename-pending';
+    var decodeUriValue = function (value) {
+        try {
+            return decodeURIComponent(value);
+        } catch (error) {
+            return String(value);
+        }
+    };
+    /**
+     * The stylesheet is served through a resolver: the stored href keeps the item path or the media library uri,
+     * while document.styleSheets exposes the resolved url. Compare on the part that survives the resolution: the
+     * file name for an item stylesheet, the resource identifier for a library one.
+     */
+    var getStylesheetNeedle = function (cssUri) {
+        var target = decodeUriValue(String(cssUri || ''));
+        if (target.indexOf(MEDIA_MANAGER_PREFIX) === 0) {
+            var encoded = target.slice(MEDIA_MANAGER_PREFIX.length);
+            var identifierStart = encoded.lastIndexOf('_3_');
+            return identifierStart === -1
+                ? encoded.slice(encoded.lastIndexOf('/') + 1)
+                : encoded.slice(identifierStart + 3);
+        }
+        return target.slice(target.lastIndexOf('/') + 1);
+    };
     var normalizeMime = function (mime) {
         return String(mime || '').split(';')[0].trim().toLowerCase();
     };
@@ -535,11 +558,17 @@ define([
                     }
                 } else {
                     // all other styles are handled via their link element
-                    const isLibrary = String(context.cssUri).indexOf(MEDIA_MANAGER_PREFIX) === 0;
-                    const matchValue = isLibrary ? context.cssUri : context.label;
-                    const linkDom = Object.values(document.styleSheets).find(
-                        sheet => typeof sheet.href === 'string' && sheet.href.includes(matchValue)
-                    );
+                    var needle = getStylesheetNeedle(context.cssUri || context.label);
+                    var linkDom = Object.values(document.styleSheets).find(function (sheet) {
+                        return (
+                            Boolean(needle) &&
+                            typeof sheet.href === 'string' &&
+                            decodeUriValue(sheet.href).indexOf(needle) !== -1
+                        );
+                    });
+                    if (!linkDom) {
+                        return;
+                    }
                     if (context.isDisabled) {
                         linkDom.disabled = false;
                     } else {
