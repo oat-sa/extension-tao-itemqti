@@ -464,23 +464,91 @@ define([
         );
     });
 
-    QUnit.test('flushOpenForms does not let a clean stale form overwrite pending edits', function (assert) {
+    QUnit.test('adding another lexical field keeps existing empty drafts', function (assert) {
+        const done = assert.async();
+        const widget = { element: {} };
+        let currentConfig = {
+            evaluateAsUmfi: true,
+            allowLexicalFieldsOnScoring: false,
+            caseSensitive: true,
+            lexicalGroups: []
+        };
+        const $responseForm = $(
+            '<div class="response-form"><div class="text-entry-evaluation-panel">' +
+                '<a data-action="add-lexical-field"></a>' +
+                '<div class="lexical-field-groups"></div>' +
+                '</div></div>'
+        );
+
+        this.restorePersistEvaluationConfig = evaluationHelper.persistEvaluationConfig;
+        this.restoreGetEvaluationConfig = evaluationHelper.getEvaluationConfig;
+
+        evaluationHelper.getEvaluationConfig = function getEvaluationConfig() {
+            return Object.assign({}, currentConfig, {
+                lexicalGroups: currentConfig.lexicalGroups.map(group => Object.assign({}, group))
+            });
+        };
+        evaluationHelper.persistEvaluationConfig = function persistEvaluationConfig(element, config) {
+            currentConfig = Object.assign({}, config, {
+                // Match production serialization, which omits empty lexical groups.
+                lexicalGroups: config.lexicalGroups.filter(group => group.canonical || group.synonyms.length)
+            });
+        };
+
+        textEntryEvaluationForm.bindEvents($responseForm, widget, { skipInitialRender: true });
+        $responseForm.find('[data-action="add-lexical-field"]').trigger('click');
+
+        setTimeout(() => {
+            try {
+                $responseForm.find('[data-action="add-lexical-field"]').trigger('click');
+
+                assert.strictEqual($responseForm.find('.lexical-field-group').length, 2);
+                assert.deepEqual(
+                    $responseForm
+                        .find('.lexical-field-group')
+                        .map(function () {
+                            return $(this).attr('data-group-identifier');
+                        })
+                        .get(),
+                    ['GROUP_2', 'GROUP_1']
+                );
+            } finally {
+                textEntryEvaluationForm.unbindEvents($responseForm, widget);
+                evaluationHelper.persistEvaluationConfig = this.restorePersistEvaluationConfig;
+                evaluationHelper.getEvaluationConfig = this.restoreGetEvaluationConfig;
+                done();
+            }
+        }, 0);
+    });
+
+    QUnit.test('flushOpenForms merges pending input with newer shared group edits', function (assert) {
         const item = {};
         let currentConfig = {
             evaluateAsUmfi: true,
             allowLexicalFieldsOnScoring: false,
             caseSensitive: true,
-            lexicalGroups: [{ identifier: 'GROUP_1', canonical: 'old', synonyms: ['old'] }]
+            lexicalGroups: [
+                {
+                    identifier: 'GROUP_1',
+                    canonical: 'latest-canonical',
+                    synonyms: ['latest-canonical', 'latest-variant']
+                },
+                { identifier: 'GROUP_2', canonical: 'latest', synonyms: ['latest', 'newest'] }
+            ]
         };
         const $changedForm = $('<div class="response-form"><div class="text-entry-evaluation-panel"></div></div>');
         const $staleForm = $('<div class="response-form"><div class="text-entry-evaluation-panel"></div></div>');
 
         $changedForm.find('.text-entry-evaluation-panel').append(buildGroupDom({ canonical: 'new' }));
+        $changedForm.find('.text-entry-evaluation-panel').append(
+            buildGroupDom({ identifier: 'GROUP_2', canonical: 'stale' }).attr('data-group-index', 1)
+        );
         $staleForm.find('.text-entry-evaluation-panel').append(buildGroupDom({ canonical: 'old' }));
 
         const changedWidget = {
             element: {},
             _textEntryEvaluationFormDirty: true,
+            _textEntryEvaluationPendingEdit: { identifier: 'GROUP_1', field: 'canonical' },
             $responseForm: $changedForm
         };
         const staleWidget = {
@@ -506,6 +574,9 @@ define([
         textEntryEvaluationForm.flushOpenForms(item);
 
         assert.strictEqual(currentConfig.lexicalGroups[0].canonical, 'new');
+        assert.deepEqual(currentConfig.lexicalGroups[0].synonyms, ['new', 'latest-variant']);
+        assert.strictEqual(currentConfig.lexicalGroups[1].canonical, 'latest');
+        assert.deepEqual(currentConfig.lexicalGroups[1].synonyms, ['latest', 'newest']);
         assert.strictEqual(changedWidget._textEntryEvaluationFormDirty, false);
         assert.strictEqual(staleWidget._textEntryEvaluationFormDirty, false);
     });

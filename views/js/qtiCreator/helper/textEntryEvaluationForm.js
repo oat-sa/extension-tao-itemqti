@@ -142,6 +142,119 @@ define([
     };
 
     /**
+     * Rebase a widget config on the item-level UMFI values while keeping its local draft inputs.
+     *
+     * @param {Object} widget
+     * @returns {Object}
+     */
+    const getCurrentConfig = function getCurrentConfig(widget) {
+        const cachedGroups = getConfig(widget).lexicalGroups || [];
+        const config = evaluationHelper.getEvaluationConfig(widget.element);
+
+        config.lexicalGroups = _.map(config.lexicalGroups, group => {
+            const cachedGroup = _.find(cachedGroups, { identifier: group.identifier });
+
+            return Object.assign({}, group, {
+                draftVariant: !!(cachedGroup && cachedGroup.draftVariant)
+            });
+        });
+
+        // Empty groups are omitted from persisted UMFI data, so keep local editor drafts.
+        _.forEach(cachedGroups, (group, index) => {
+            if (
+                group.canonical ||
+                (group.synonyms && group.synonyms.length) ||
+                _.find(config.lexicalGroups, { identifier: group.identifier })
+            ) {
+                return;
+            }
+
+            config.lexicalGroups.splice(Math.min(index, config.lexicalGroups.length), 0, group);
+        });
+
+        widget._textEntryEvaluationConfig = config;
+
+        return config;
+    };
+
+    /**
+     * Apply the pending input field to the latest shared lexical groups.
+     * The pending field wins, variant drafts are additive, and current group structure wins.
+     *
+     * @param {jQuery} $responseForm
+     * @param {Object[]} lexicalGroups
+     * @param {Object} widget
+     * @param {boolean} caseSensitive
+     * @returns {Object[]}
+     */
+    const mergePendingLexicalEdit = function mergePendingLexicalEdit(
+        $responseForm,
+        lexicalGroups,
+        widget,
+        caseSensitive
+    ) {
+        const pending = widget._textEntryEvaluationPendingEdit;
+
+        if (!pending) {
+            return lexicalGroups;
+        }
+
+        const groupIndex = _.findIndex(lexicalGroups, { identifier: pending.identifier });
+
+        if (groupIndex === -1) {
+            return lexicalGroups;
+        }
+
+        const $group = $responseForm.find('.lexical-field-group').filter(function () {
+            return $(this).attr('data-group-identifier') === pending.identifier;
+        }).first();
+        const group = lexicalGroups[groupIndex];
+
+        if (!$group.length) {
+            return lexicalGroups;
+        }
+
+        if (pending.field === 'canonical') {
+            const canonical = String($group.find('.lexical-field-canonical').val() || '').trim();
+            const additional = getAdditionalVariants(group.canonical, group.synonyms, caseSensitive);
+
+            group.canonical = canonical;
+            group.synonyms = mergeCanonicalIntoSynonyms(canonical, additional, { caseSensitive });
+        } else {
+            const variants = [];
+
+            $group.find('.lexical-field-variant-input').each(function () {
+                const value = String($(this).val() || '').trim();
+
+                if (value && !evaluationHelper.hasLexicalVariant(group.synonyms, value, caseSensitive)) {
+                    variants.push(value);
+                }
+            });
+
+            group.synonyms = mergeCanonicalIntoSynonyms(
+                group.canonical,
+                (group.synonyms || []).concat(variants),
+                { caseSensitive }
+            );
+        }
+
+        return lexicalGroups;
+    };
+
+    /**
+     * @param {Object} widget
+     * @param {jQuery} $input
+     * @param {string} field
+     */
+    const markPendingLexicalInput = function markPendingLexicalInput(widget, $input, field) {
+        widget._textEntryEvaluationFormDirty = true;
+        widget._textEntryEvaluationPendingEdit = {
+            identifier: String($input.closest('.lexical-field-group').attr('data-group-identifier') || ''),
+            field
+        };
+    };
+
+    /**
      * Refresh response UI on other text entries in the answer state (UMFI toggle).
      *
      * @param {Object} interaction
@@ -460,21 +573,19 @@ define([
      * @param {{persist?: boolean}} [options]
      */
     const syncConfigFromForm = function syncConfigFromForm($responseForm, widget, options) {
-        const config = getConfig(widget);
-        const itemLevelConfig = evaluationHelper.getEvaluationConfig(widget.element);
-        const previousEvaluateAsUmfi = itemLevelConfig.evaluateAsUmfi;
+        const config = getCurrentConfig(widget);
+        const previousEvaluateAsUmfi = config.evaluateAsUmfi;
         const persist = !options || options.persist !== false;
 
         // UMFI mode is item-level (primary TEI attrs). Per-widget checkboxes can be stale
         // when several Response tabs stay open; only the evaluateAsUmfi change handler
         // writes mode from DOM.
-        config.evaluateAsUmfi = itemLevelConfig.evaluateAsUmfi;
-        config.allowLexicalFieldsOnScoring = itemLevelConfig.allowLexicalFieldsOnScoring;
-        config.caseSensitive = itemLevelConfig.caseSensitive;
-        config.lexicalGroups = readLexicalGroupsFromForm($responseForm, {
-            caseSensitive: config.caseSensitive,
-            existingGroups: config.lexicalGroups
-        });
+        config.lexicalGroups = mergePendingLexicalEdit(
+            $responseForm,
+            config.lexicalGroups,
+            widget,
+            config.caseSensitive
+        );
 
         widget._textEntryEvaluationConfig = config;
 
@@ -484,6 +595,7 @@ define([
 
         setConfig(widget, config, { previousEvaluateAsUmfi });
         widget._textEntryEvaluationFormDirty = false;
+        delete widget._textEntryEvaluationPendingEdit;
     };
 
     /**
@@ -675,10 +787,11 @@ define([
      */
     const commitCanonicalInput = function commitCanonicalInput($input, $responseForm, widget, options) {
         const $group = $input.closest('.lexical-field-group');
-        const groupIndex = parseInt($group.data('group-index'), 10);
-        const config = getConfig(widget);
+        const groupIdentifier = String($group.attr('data-group-identifier') || '');
+        const config = getCurrentConfig(widget);
+        const groupIndex = _.findIndex(config.lexicalGroups, { identifier: groupIdentifier });
 
-        if (_.isNaN(groupIndex) || !config.lexicalGroups[groupIndex]) {
+        if (groupIndex === -1 || !config.lexicalGroups[groupIndex]) {
             return;
         }
 
@@ -689,9 +802,11 @@ define([
             config.caseSensitive
         );
         const canonical = String($input.val() || '').trim();
-        const synonyms = buildSynonymsFromGroup($group, canonical, {
-            caseSensitive: config.caseSensitive
-        });
+        const synonyms = mergeCanonicalIntoSynonyms(
+            canonical,
+            getAdditionalVariants(previousGroup.canonical, previousGroup.synonyms, config.caseSensitive),
+            { caseSensitive: config.caseSensitive }
+        );
         const identifier =
             String($group.attr('data-group-identifier') || previousGroup.identifier || '').trim() ||
             evaluationHelper.buildNextLexicalGroupIdentifier(config.lexicalGroups);
@@ -707,6 +822,7 @@ define([
 
         setConfig(widget, config);
         widget._textEntryEvaluationFormDirty = false;
+        delete widget._textEntryEvaluationPendingEdit;
 
         if (!needsRefresh) {
             return;
@@ -766,10 +882,11 @@ define([
             config.allowLexicalFieldsOnScoring = allowLexical;
             setConfig(widget, config, { previousEvaluateAsUmfi: config.evaluateAsUmfi });
             widget._textEntryEvaluationFormDirty = false;
+            delete widget._textEntryEvaluationPendingEdit;
         });
 
         $responseForm.on(`input${NS}`, '.lexical-field-canonical', function () {
-            widget._textEntryEvaluationFormDirty = true;
+            markPendingLexicalInput(widget, $(this), 'canonical');
             debouncedSyncCanonical();
         });
 
@@ -920,50 +1037,46 @@ define([
 
         const commitVariantInput = function commitVariantInput($input, options) {
             const $group = $input.closest('.lexical-field-group');
-            const groupIndex = parseInt($group.data('group-index'), 10);
-            const config = getConfig(widget);
+            const identifier = String($group.attr('data-group-identifier') || '');
+            const config = getCurrentConfig(widget);
+            const groupIndex = _.findIndex(config.lexicalGroups, { identifier });
             const value = String($input.val()).trim();
-            const chipVariants = readChipVariantsFromGroup($group);
-            const canonical = String(
-                $group.find('.lexical-field-canonical').val() ||
-                    (config.lexicalGroups[groupIndex] && config.lexicalGroups[groupIndex].canonical) ||
-                    ''
-            ).trim();
+            const group = config.lexicalGroups[groupIndex];
 
-            if (!config.lexicalGroups[groupIndex]) {
+            if (!group) {
                 return;
             }
 
-            const identifier =
-                String(
-                    $group.attr('data-group-identifier') || config.lexicalGroups[groupIndex].identifier || ''
-                ).trim() || evaluationHelper.buildNextLexicalGroupIdentifier(config.lexicalGroups);
-
-            config.lexicalGroups[groupIndex].identifier = identifier;
-            config.lexicalGroups[groupIndex].canonical = canonical;
-
-            if (
+            const $canonical = $group.find('.lexical-field-canonical');
+            const canonical = String($canonical.length ? $canonical.val() || '' : group.canonical || '').trim();
+            const additional = getAdditionalVariants(group.canonical, group.synonyms, config.caseSensitive);
+            const isDuplicate =
                 value &&
-                (evaluationHelper.hasLexicalVariant(chipVariants, value, config.caseSensitive) ||
-                    evaluationHelper.hasLexicalVariant([canonical], value, config.caseSensitive))
-            ) {
+                (evaluationHelper.hasLexicalVariant(additional, value, config.caseSensitive) ||
+                    evaluationHelper.hasLexicalVariant([canonical], value, config.caseSensitive));
+
+            group.canonical = canonical;
+
+            if (isDuplicate) {
                 showVariantInputError($input, DUPLICATE_VARIANT_MESSAGE);
-                config.lexicalGroups[groupIndex].synonyms = mergeCanonicalIntoSynonyms(canonical, chipVariants, {
+                group.synonyms = mergeCanonicalIntoSynonyms(canonical, additional, {
                     caseSensitive: config.caseSensitive
                 });
-                config.lexicalGroups[groupIndex].draftVariant = true;
+                group.draftVariant = true;
                 setConfig(widget, config);
                 widget._textEntryEvaluationFormDirty = false;
+                delete widget._textEntryEvaluationPendingEdit;
                 return;
             }
 
             disposeVariantInputTooltip($input);
-            config.lexicalGroups[groupIndex].synonyms = buildSynonymsFromGroup($group, canonical, {
+            group.synonyms = mergeCanonicalIntoSynonyms(canonical, additional.concat(value ? [value] : []), {
                 caseSensitive: config.caseSensitive
             });
-            config.lexicalGroups[groupIndex].draftVariant = false;
+            group.draftVariant = false;
             setConfig(widget, config);
             widget._textEntryEvaluationFormDirty = false;
+            delete widget._textEntryEvaluationPendingEdit;
 
             if (options && options.deferRefresh) {
                 scheduleLexicalFieldsRefresh($responseForm, widget);
@@ -974,7 +1087,7 @@ define([
         };
 
         $responseForm.on(`input${NS}`, '.lexical-field-variant-input', function () {
-            widget._textEntryEvaluationFormDirty = true;
+            markPendingLexicalInput(widget, $(this), 'variant');
             clearVariantInputError($(this));
         });
 
@@ -1015,6 +1128,7 @@ define([
             delete widget._textEntryEvaluationConfig;
             delete widget._addingLexicalField;
             delete widget._textEntryEvaluationFormDirty;
+            delete widget._textEntryEvaluationPendingEdit;
         }
     };
 
