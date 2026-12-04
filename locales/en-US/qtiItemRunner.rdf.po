@@ -24,4 +24,3 @@ msgstr ""
 msgctxt "http://www.w3.org/2000/01/rdf-schema#comment"
 msgid "QTI Item Runner"
 msgstr "Embed a run an item into a Delivery. This service initialize the TAO Apis and contexts"
-

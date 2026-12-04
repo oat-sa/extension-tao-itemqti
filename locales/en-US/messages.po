@@ -22,6 +22,12 @@ msgstr ""
 msgid " or "
 msgstr ""
 
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr ""
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr ""
+
 msgid "%d characters allowed"
 msgstr ""
 
@@ -203,6 +209,9 @@ msgstr ""
 msgid "Alt Text"
 msgstr ""
 
+msgid "Alternative text was truncated from %d to %d characters."
+msgstr ""
+
 msgid "An error occured while exporting an item."
 msgstr ""
 
@@ -333,6 +342,9 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
+msgid "Briefly describe the visual content."
+msgstr ""
+
 msgid "Browse your computer and select the appropriate file."
 msgstr ""
 
@@ -376,6 +388,9 @@ msgid "Center"
 msgstr ""
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
+msgstr ""
+
+msgid "Character limit reached"
 msgstr ""
 
 msgid "chars"
@@ -2570,4 +2585,3 @@ msgstr ""
 
 msgid "Your item has been saved"
 msgstr ""
-
