@@ -453,11 +453,13 @@ define([
     /**
      * @param {jQuery} $responseForm
      * @param {Object} widget
+     * @param {{persist?: boolean}} [options]
      */
-    const syncConfigFromForm = function syncConfigFromForm($responseForm, widget) {
+    const syncConfigFromForm = function syncConfigFromForm($responseForm, widget, options) {
         const config = getConfig(widget);
         const previousEvaluateAsUmfi = config.evaluateAsUmfi;
         const itemLevelConfig = evaluationHelper.getEvaluationConfig(widget.element);
+        const persist = !options || options.persist !== false;
 
         // UMFI mode is item-level (primary TEI attrs). Per-widget checkboxes can be stale
         // when several Response tabs stay open; only the evaluateAsUmfi change handler
@@ -469,6 +471,12 @@ define([
             caseSensitive: config.caseSensitive,
             existingGroups: config.lexicalGroups
         });
+
+        widget._textEntryEvaluationConfig = config;
+
+        if (!persist) {
+            return previousEvaluateAsUmfi;
+        }
 
         setConfig(widget, config, { previousEvaluateAsUmfi });
     };
@@ -742,10 +750,14 @@ define([
         });
 
         $responseForm.on(`change${NS}`, 'input[name="allowLexicalFieldsOnScoring"]', function () {
+            const allowLexical = $(this).prop('checked');
+
+            syncConfigFromForm($responseForm, widget, { persist: false });
+
             const config = getConfig(widget);
 
-            config.allowLexicalFieldsOnScoring = $(this).prop('checked');
-            setConfig(widget, config);
+            config.allowLexicalFieldsOnScoring = allowLexical;
+            setConfig(widget, config, { previousEvaluateAsUmfi: config.evaluateAsUmfi });
         });
 
         $responseForm.on(`input${NS}`, '.lexical-field-canonical', debouncedSyncCanonical);
