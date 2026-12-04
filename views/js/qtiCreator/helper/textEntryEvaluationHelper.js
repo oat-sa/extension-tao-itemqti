@@ -397,6 +397,12 @@ define([
             });
         }
 
+        if (hadFeatureData && _.isFunction(textEntry.removeAttr)) {
+            _.forEach(FEATURE_DATA_ATTRS, name => {
+                textEntry.removeAttr(name);
+            });
+        }
+
         _.forEach(remaining, entry => {
             if (entry === anchor || !_.isFunction(entry.removeAttr)) {
                 return;
