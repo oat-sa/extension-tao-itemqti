@@ -274,6 +274,7 @@ define([
                 return { name: 'answer' };
             }
         };
+        otherAnswerWidget._textEntryEvaluationConfig = { evaluateAsUmfi: false };
         const correctWidget = {
             getCurrentState: function getCurrentState() {
                 return { name: 'correct' };
@@ -281,6 +282,7 @@ define([
         };
         const noStateWidget = {};
         const initCalls = [];
+        const configsAtInit = [];
         const forwardCalls = [];
 
         this.restoreGetItemTextEntries = evaluationHelper.getItemTextEntries;
@@ -301,6 +303,7 @@ define([
 
         answerStateHelper.initResponseForm = function initResponseForm(widget) {
             initCalls.push(widget);
+            configsAtInit.push(widget._textEntryEvaluationConfig);
         };
         answerStateHelper.forward = function forward(widget) {
             forwardCalls.push(widget);
@@ -318,6 +321,7 @@ define([
             [otherAnswerWidget],
             'initResponseForm runs for other answer-state widgets only'
         );
+        assert.deepEqual(configsAtInit, [undefined], 'clean sibling caches are reloaded from shared item config');
         assert.deepEqual(
             forwardCalls,
             [otherAnswerWidget, sourceWidget],

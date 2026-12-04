@@ -183,7 +183,11 @@ define([
             }
 
             // Flush only pending input; clean sibling forms can hold stale item-level data.
+            const hasPendingInput = !!widget._textEntryEvaluationFormDirty;
             flushWidgetResponseForm(widget);
+            if (!hasPendingInput) {
+                delete widget._textEntryEvaluationConfig;
+            }
             answerStateHelper.initResponseForm(widget);
             answerStateHelper.forward(widget);
         });
