@@ -182,8 +182,8 @@ define([
                 return;
             }
 
-            // ponytail: do not flush sibling DOM — stale evaluateAsUmfi checkboxes are item-level;
-            // rebuild from model via initResponseForm instead.
+            // Flush only pending input; clean sibling forms can hold stale item-level data.
+            flushWidgetResponseForm(widget);
             answerStateHelper.initResponseForm(widget);
             answerStateHelper.forward(widget);
         });
@@ -457,8 +457,8 @@ define([
      */
     const syncConfigFromForm = function syncConfigFromForm($responseForm, widget, options) {
         const config = getConfig(widget);
-        const previousEvaluateAsUmfi = config.evaluateAsUmfi;
         const itemLevelConfig = evaluationHelper.getEvaluationConfig(widget.element);
+        const previousEvaluateAsUmfi = itemLevelConfig.evaluateAsUmfi;
         const persist = !options || options.persist !== false;
 
         // UMFI mode is item-level (primary TEI attrs). Per-widget checkboxes can be stale
@@ -479,6 +479,7 @@ define([
         }
 
         setConfig(widget, config, { previousEvaluateAsUmfi });
+        widget._textEntryEvaluationFormDirty = false;
     };
 
     /**
@@ -488,7 +489,8 @@ define([
         if (
             !widget ||
             !widget.$responseForm ||
-            !widget.$responseForm.find('.text-entry-evaluation-panel').length
+            !widget.$responseForm.find('.text-entry-evaluation-panel').length ||
+            !widget._textEntryEvaluationFormDirty
         ) {
             return;
         }
@@ -700,6 +702,7 @@ define([
         config.lexicalGroups[groupIndex].draftVariant = draftVariant;
 
         setConfig(widget, config);
+        widget._textEntryEvaluationFormDirty = false;
 
         if (!needsRefresh) {
             return;
@@ -758,9 +761,13 @@ define([
 
             config.allowLexicalFieldsOnScoring = allowLexical;
             setConfig(widget, config, { previousEvaluateAsUmfi: config.evaluateAsUmfi });
+            widget._textEntryEvaluationFormDirty = false;
         });
 
-        $responseForm.on(`input${NS}`, '.lexical-field-canonical', debouncedSyncCanonical);
+        $responseForm.on(`input${NS}`, '.lexical-field-canonical', function () {
+            widget._textEntryEvaluationFormDirty = true;
+            debouncedSyncCanonical();
+        });
 
         $responseForm.on(`keydown${NS}`, '.lexical-field-canonical', function (e) {
             if (e.key === 'Enter') {
@@ -942,6 +949,7 @@ define([
                 });
                 config.lexicalGroups[groupIndex].draftVariant = true;
                 setConfig(widget, config);
+                widget._textEntryEvaluationFormDirty = false;
                 return;
             }
 
@@ -951,6 +959,7 @@ define([
             });
             config.lexicalGroups[groupIndex].draftVariant = false;
             setConfig(widget, config);
+            widget._textEntryEvaluationFormDirty = false;
 
             if (options && options.deferRefresh) {
                 scheduleLexicalFieldsRefresh($responseForm, widget);
@@ -961,6 +970,7 @@ define([
         };
 
         $responseForm.on(`input${NS}`, '.lexical-field-variant-input', function () {
+            widget._textEntryEvaluationFormDirty = true;
             clearVariantInputError($(this));
         });
 
@@ -1000,6 +1010,7 @@ define([
         if (widget) {
             delete widget._textEntryEvaluationConfig;
             delete widget._addingLexicalField;
+            delete widget._textEntryEvaluationFormDirty;
         }
     };
 

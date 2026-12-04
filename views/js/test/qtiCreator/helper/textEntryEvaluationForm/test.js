@@ -459,4 +459,50 @@ define([
             'persist keeps item-level UMFI from model'
         );
     });
+
+    QUnit.test('flushOpenForms does not let a clean stale form overwrite pending edits', function (assert) {
+        const item = {};
+        let currentConfig = {
+            evaluateAsUmfi: true,
+            allowLexicalFieldsOnScoring: false,
+            caseSensitive: true,
+            lexicalGroups: [{ identifier: 'GROUP_1', canonical: 'old', synonyms: ['old'] }]
+        };
+        const $changedForm = $('<div class="response-form"><div class="text-entry-evaluation-panel"></div></div>');
+        const $staleForm = $('<div class="response-form"><div class="text-entry-evaluation-panel"></div></div>');
+
+        $changedForm.find('.text-entry-evaluation-panel').append(buildGroupDom({ canonical: 'new' }));
+        $staleForm.find('.text-entry-evaluation-panel').append(buildGroupDom({ canonical: 'old' }));
+
+        const changedWidget = {
+            element: {},
+            _textEntryEvaluationFormDirty: true,
+            $responseForm: $changedForm
+        };
+        const staleWidget = {
+            element: {},
+            _textEntryEvaluationFormDirty: false,
+            $responseForm: $staleForm
+        };
+
+        this.restoreGetItemTextEntries = evaluationHelper.getItemTextEntries;
+        this.restorePersistEvaluationConfig = evaluationHelper.persistEvaluationConfig;
+        this.restoreGetEvaluationConfig = evaluationHelper.getEvaluationConfig;
+
+        evaluationHelper.getItemTextEntries = function getItemTextEntries() {
+            return [textEntryWithWidget(changedWidget), textEntryWithWidget(staleWidget)];
+        };
+        evaluationHelper.getEvaluationConfig = function getEvaluationConfig() {
+            return Object.assign({}, currentConfig);
+        };
+        evaluationHelper.persistEvaluationConfig = function persistEvaluationConfig(element, config) {
+            currentConfig = Object.assign({}, config);
+        };
+
+        textEntryEvaluationForm.flushOpenForms(item);
+
+        assert.strictEqual(currentConfig.lexicalGroups[0].canonical, 'new');
+        assert.strictEqual(changedWidget._textEntryEvaluationFormDirty, false);
+        assert.strictEqual(staleWidget._textEntryEvaluationFormDirty, false);
+    });
 });

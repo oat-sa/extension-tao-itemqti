@@ -208,16 +208,18 @@ define([
     };
 
     /**
+     * Exclude elements that have been removed or are currently being removed.
+     *
      * @param {Object[]} textEntries
      * @returns {Object[]}
      */
-    const filterActiveTextEntries = function filterActiveTextEntries(textEntries) {
+    const filterRemovedTextEntries = function filterRemovedTextEntries(textEntries) {
         return _.filter(textEntries, textEntry => {
-            if (!textEntry || !_.isFunction(textEntry.data)) {
-                return true;
-            }
-
-            return !textEntry.data('removed') && !textEntry.data('removing');
+            return (
+                !textEntry ||
+                !_.isFunction(textEntry.data) ||
+                (!textEntry.data('removed') && !textEntry.data('removing'))
+            );
         });
     };
 
@@ -273,7 +275,7 @@ define([
             collectTextEntriesInDocumentOrder(item.getBody(), ordered, {});
 
             if (ordered.length) {
-                return filterActiveTextEntries(ordered);
+                return filterRemovedTextEntries(ordered);
             }
         }
 
@@ -281,7 +283,7 @@ define([
             const textEntries = collectTextEntries(_.values(item.getComposingElements()));
 
             if (textEntries.length) {
-                return filterActiveTextEntries(textEntries);
+                return filterRemovedTextEntries(textEntries);
             }
         }
 
@@ -289,12 +291,12 @@ define([
             const textEntries = collectTextEntries(_.values(item.getElements(TEXT_ENTRY_QTI_CLASS) || {}));
 
             if (textEntries.length) {
-                return filterActiveTextEntries(textEntries);
+                return filterRemovedTextEntries(textEntries);
             }
         }
 
         if (isTextEntryElement(interaction)) {
-            return filterActiveTextEntries([interaction]);
+            return filterRemovedTextEntries([interaction]);
         }
 
         return [];
@@ -394,8 +396,7 @@ define([
             }
         };
         // Snapshot order before excluding this gap from getItemTextEntries().
-        const orderedEntries = getItemTextEntries(sampleInteraction);
-        const remaining = _.filter(orderedEntries, entry => entry !== textEntry);
+        const remaining = getItemTextEntries(sampleInteraction).filter(entry => entry !== textEntry);
 
         if (!remaining.length) {
             return;
