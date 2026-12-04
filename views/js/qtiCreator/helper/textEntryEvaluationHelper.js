@@ -207,6 +207,41 @@ define([
     };
 
     /**
+     * @param {Object[]} textEntries
+     * @returns {Object[]}
+     */
+    const filterActiveTextEntries = function filterActiveTextEntries(textEntries) {
+        return _.filter(textEntries, textEntry => {
+            if (!textEntry || !_.isFunction(textEntry.data)) {
+                return true;
+            }
+
+            return !textEntry.data('removed') && !textEntry.data('removing');
+        });
+    };
+
+    /**
+     * @param {Object} textEntry
+     */
+    const flushTextEntryEvaluationForm = function flushTextEntryEvaluationForm(textEntry) {
+        const widget = textEntry.data && textEntry.data('widget');
+
+        if (
+            !widget ||
+            !widget.$responseForm ||
+            !widget.$responseForm.find('.text-entry-evaluation-panel').length
+        ) {
+            return;
+        }
+
+        // ponytail: lazy require avoids a circular AMD dependency with textEntryEvaluationForm.
+        require('taoQtiItem/qtiCreator/helper/textEntryEvaluationForm').syncConfigFromForm(
+            widget.$responseForm,
+            widget
+        );
+    };
+
+    /**
      * @param {Object} interaction
      * @returns {Object[]}
      */
@@ -222,7 +257,7 @@ define([
             collectTextEntriesInDocumentOrder(item.getBody(), ordered, {});
 
             if (ordered.length) {
-                return ordered;
+                return filterActiveTextEntries(ordered);
             }
         }
 
@@ -230,7 +265,7 @@ define([
             const textEntries = collectTextEntries(_.values(item.getComposingElements()));
 
             if (textEntries.length) {
-                return textEntries;
+                return filterActiveTextEntries(textEntries);
             }
         }
 
@@ -238,12 +273,12 @@ define([
             const textEntries = collectTextEntries(_.values(item.getElements(TEXT_ENTRY_QTI_CLASS) || {}));
 
             if (textEntries.length) {
-                return textEntries;
+                return filterActiveTextEntries(textEntries);
             }
         }
 
         if (isTextEntryElement(interaction)) {
-            return [interaction];
+            return filterActiveTextEntries([interaction]);
         }
 
         return [];
@@ -313,6 +348,81 @@ define([
         });
 
         return primaryTextEntry;
+    };
+
+    /**
+     * UMFI/scoring data-* attrs live on the first TEI in document order. When that
+     * gap is deleted, migrate attrs to the new anchor and refresh response processing.
+     *
+     * @param {Object} textEntry
+     */
+    const onTextEntryBeforeRemove = function onTextEntryBeforeRemove(textEntry) {
+        if (!isTextEntryElement(textEntry) || !_.isFunction(textEntry.getRootElement)) {
+            return;
+        }
+
+        const item = textEntry.getRootElement();
+
+        if (!item) {
+            return;
+        }
+
+        flushTextEntryEvaluationForm(textEntry);
+
+        const hadFeatureData = textEntryHasFeatureDataAttrs(textEntry);
+        const wasUmfiEnabled = isUmfiEnabled(textEntry);
+
+        const sampleInteraction = {
+            getRootElement: function getRootElement() {
+                return item;
+            }
+        };
+        // Snapshot order before excluding this gap from getItemTextEntries().
+        const orderedEntries = getItemTextEntries(sampleInteraction);
+        const remaining = _.filter(orderedEntries, entry => entry !== textEntry);
+
+        if (!remaining.length) {
+            return;
+        }
+
+        const anchor = getPrimaryTextEntry(remaining);
+
+        if (hadFeatureData && anchor && anchor !== textEntry && _.isFunction(anchor.attr)) {
+            _.forEach(FEATURE_DATA_ATTRS, name => {
+                const value = textEntry.attr(name);
+
+                if (!_.isUndefined(value) && value !== null && value !== '') {
+                    anchor.attr(name, value);
+                }
+            });
+        }
+
+        _.forEach(remaining, entry => {
+            if (entry === anchor || !_.isFunction(entry.removeAttr)) {
+                return;
+            }
+
+            _.forEach(FEATURE_DATA_ATTRS, name => {
+                entry.removeAttr(name);
+            });
+        });
+
+        if (_.isFunction(textEntry.data)) {
+            textEntry.data('removing', true);
+        }
+
+        if (!anchor || (!wasUmfiEnabled && !isUmfiEnabled(anchor))) {
+            return;
+        }
+
+        syncResponseProcessing(anchor, {
+            lexicalGroups: getLexicalGroups(sampleInteraction)
+        });
+
+        // ponytail: lazy require — keep open Response tabs on sibling gaps in sync.
+        require('taoQtiItem/qtiCreator/helper/textEntryEvaluationForm').syncOpenTextEntryWidgetStates(
+            anchor
+        );
     };
 
     /**
@@ -1554,6 +1664,7 @@ define([
         getItemTextEntries,
         getPrimaryTextEntry,
         migrateFeatureDataAttributesToPrimary,
+        onTextEntryBeforeRemove,
         FEATURE_DATA_ATTRS,
         syncTextContainersFromDom,
         getTextEntrySerial,

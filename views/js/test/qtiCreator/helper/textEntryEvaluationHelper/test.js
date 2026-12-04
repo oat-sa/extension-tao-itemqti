@@ -22,6 +22,7 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
 
     const createTextEntry = function createTextEntry(item, serial) {
         const attrs = {};
+        const dataStore = {};
         const entrySerial = serial || null;
 
         return {
@@ -46,6 +47,14 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
             },
             removeAttr: function (name) {
                 delete attrs[name];
+            },
+            data: function (name, value) {
+                if (typeof value === 'undefined') {
+                    return dataStore[name];
+                }
+
+                dataStore[name] = value;
+                return this;
             }
         };
     };
@@ -892,6 +901,74 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
 
         assert.deepEqual(responseDeclarations[0].getCorrect(), ['string3']);
         assert.deepEqual(responseDeclarations[1].getCorrect(), ['string2']);
+    });
+
+    QUnit.test('onTextEntryBeforeRemove keeps UMFI on the next text entry when the anchor is deleted', assert => {
+        const primaryEntry = createTextEntry(null);
+        const secondEntry = createTextEntry(null);
+        const thirdEntry = createTextEntry(null);
+
+        primaryEntry.attr('responseIdentifier', 'RESPONSE');
+        secondEntry.attr('responseIdentifier', 'RESPONSE_1');
+        thirdEntry.attr('responseIdentifier', 'RESPONSE_2');
+
+        createItem([primaryEntry, secondEntry, thirdEntry]);
+
+        evaluationHelper.persistEvaluationConfig(primaryEntry, {
+            evaluateAsUmfi: true,
+            lexicalGroups: [
+                { identifier: 'GROUP_2', canonical: 'string2', synonyms: ['string2'] },
+                { identifier: 'GROUP_1', canonical: 'string1', synonyms: ['string1'] }
+            ]
+        });
+
+        const umfiValuesBefore = primaryEntry.attr('data-umfi-values');
+
+        assert.ok(umfiValuesBefore);
+        assert.strictEqual(evaluationHelper.isUmfiEnabled(primaryEntry), true);
+
+        evaluationHelper.onTextEntryBeforeRemove(primaryEntry);
+
+        assert.strictEqual(evaluationHelper.isUmfiEnabled(secondEntry), true);
+        assert.strictEqual(secondEntry.attr('data-umfi-values'), umfiValuesBefore);
+        assert.strictEqual(primaryEntry.attr('data-umfi-values'), undefined);
+        assert.strictEqual(thirdEntry.attr('data-umfi-values'), undefined);
+        assert.ok(
+            secondEntry.getRootElement().responseProcessing.xml.indexOf('<variable identifier="RESPONSE_1"') > -1
+        );
+        assert.ok(
+            secondEntry.getRootElement().responseProcessing.xml.indexOf('<variable identifier="RESPONSE_2"') > -1
+        );
+        assert.ok(
+            secondEntry.getRootElement().responseProcessing.xml.indexOf('<variable identifier="RESPONSE"') === -1
+        );
+    });
+
+    QUnit.test('onTextEntryBeforeRemove refreshes UMFI when a non-anchor text entry is deleted', assert => {
+        const primaryEntry = createTextEntry(null);
+        const secondEntry = createTextEntry(null);
+
+        primaryEntry.attr('responseIdentifier', 'RESPONSE_1');
+        secondEntry.attr('responseIdentifier', 'RESPONSE');
+
+        createItem([primaryEntry, secondEntry]);
+
+        evaluationHelper.persistEvaluationConfig(primaryEntry, {
+            evaluateAsUmfi: true,
+            lexicalGroups: [{ identifier: 'GROUP_1', canonical: 'apple', synonyms: ['apple'] }]
+        });
+
+        evaluationHelper.onTextEntryBeforeRemove(secondEntry);
+
+        assert.strictEqual(evaluationHelper.isUmfiEnabled(primaryEntry), true);
+        assert.ok(
+            primaryEntry.getRootElement().responseProcessing.xml.indexOf('<variable identifier="RESPONSE_1"') > -1
+        );
+        assert.ok(
+            primaryEntry
+                .getRootElement()
+                .responseProcessing.xml.indexOf('<variable identifier="RESPONSE"') === -1
+        );
     });
 
     QUnit.test('UMFI max score is limited by text entry count when there are more lexical groups', assert => {

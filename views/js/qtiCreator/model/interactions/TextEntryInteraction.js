@@ -27,6 +27,10 @@ define([
         },
         createChoice : function(){
             throw new Error('text entry interaction has no choice');
+        },
+        beforeRemove : function(){
+            textEntryEvaluationHelper.onTextEntryBeforeRemove(this);
+            editableInteraction.beforeRemove.call(this);
         }
     });
     return Interaction.extend(methods);

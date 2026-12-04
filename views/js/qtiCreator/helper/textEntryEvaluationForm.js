@@ -972,6 +972,7 @@ define([
         unbindEvents,
         setConfig,
         syncConfigFromForm,
+        syncOpenTextEntryWidgetStates,
         flushOpenForms,
         readChipVariantsFromGroup,
         readVariantsFromGroup,
