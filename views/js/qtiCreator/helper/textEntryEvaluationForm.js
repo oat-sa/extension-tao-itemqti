@@ -181,6 +181,7 @@ define([
                 return;
             }
 
+            flushWidgetResponseForm(widget);
             answerStateHelper.initResponseForm(widget);
             answerStateHelper.forward(widget);
         });
@@ -464,6 +465,22 @@ define([
     };
 
     /**
+     * @param {Object} widget
+     */
+    const flushWidgetResponseForm = function flushWidgetResponseForm(widget) {
+        if (
+            !widget ||
+            !widget.$responseForm ||
+            !widget.$responseForm.find('.text-entry-evaluation-panel').length
+        ) {
+            return;
+        }
+
+        delete widget._textEntryEvaluationConfig;
+        syncConfigFromForm(widget.$responseForm, widget);
+    };
+
+    /**
      * @param {Object} item
      */
     const flushOpenForms = function flushOpenForms(item) {
@@ -481,12 +498,7 @@ define([
         _.forEach(textEntries, textEntry => {
             const widget = textEntry.data && textEntry.data('widget');
 
-            if (!widget || !widget.$responseForm || !widget.$responseForm.find('.text-entry-evaluation-panel').length) {
-                return;
-            }
-
-            delete widget._textEntryEvaluationConfig;
-            syncConfigFromForm(widget.$responseForm, widget);
+            flushWidgetResponseForm(widget);
         });
     };
 
@@ -966,6 +978,15 @@ define([
             delete widget._addingLexicalField;
         }
     };
+
+    evaluationHelper.registerTextEntryEvaluationFormSync({
+        flushTextEntry: function flushTextEntry(textEntry) {
+            const widget = textEntry.data && textEntry.data('widget');
+
+            flushWidgetResponseForm(widget);
+        },
+        flushItem: flushOpenForms
+    });
 
     $(document).on(
         `${evaluationHelper.UMFI_ANCHOR_UPDATED_EVENT}${ANCHOR_SYNC_NS}`,

@@ -221,24 +221,40 @@ define([
         });
     };
 
+    let flushTextEntryEvaluationFormFromDom = null;
+    let flushItemTextEntryEvaluationFormsFromDom = null;
+
+    /**
+     * Registered by textEntryEvaluationForm when the creator bundle loads.
+     *
+     * @param {{flushTextEntry?: Function, flushItem?: Function}} handlers
+     */
+    const registerTextEntryEvaluationFormSync = function registerTextEntryEvaluationFormSync(handlers) {
+        if (handlers && _.isFunction(handlers.flushTextEntry)) {
+            flushTextEntryEvaluationFormFromDom = handlers.flushTextEntry;
+        }
+
+        if (handlers && _.isFunction(handlers.flushItem)) {
+            flushItemTextEntryEvaluationFormsFromDom = handlers.flushItem;
+        }
+    };
+
+    /**
+     * @param {Object} item
+     */
+    const flushItemTextEntryEvaluationForms = function flushItemTextEntryEvaluationForms(item) {
+        if (flushItemTextEntryEvaluationFormsFromDom) {
+            flushItemTextEntryEvaluationFormsFromDom(item);
+        }
+    };
+
     /**
      * @param {Object} textEntry
      */
     const flushTextEntryEvaluationForm = function flushTextEntryEvaluationForm(textEntry) {
-        const widget = textEntry.data && textEntry.data('widget');
-
-        if (
-            !widget ||
-            !widget.$responseForm ||
-            !widget.$responseForm.find('.text-entry-evaluation-panel').length
-        ) {
-            return;
+        if (flushTextEntryEvaluationFormFromDom) {
+            flushTextEntryEvaluationFormFromDom(textEntry);
         }
-
-        // ponytail: async require — no circular AMD dep; sync require breaks isolated QUnit modules.
-        require(['taoQtiItem/qtiCreator/helper/textEntryEvaluationForm'], function (textEntryEvaluationForm) {
-            textEntryEvaluationForm.syncConfigFromForm(widget.$responseForm, widget);
-        });
     };
 
     /**
@@ -367,10 +383,10 @@ define([
             return;
         }
 
-        flushTextEntryEvaluationForm(textEntry);
+        flushItemTextEntryEvaluationForms(item);
 
-        const hadFeatureData = textEntryHasFeatureDataAttrs(textEntry);
         const wasUmfiEnabled = isUmfiEnabled(textEntry);
+        const hadFeatureData = textEntryHasFeatureDataAttrs(textEntry);
 
         const sampleInteraction = {
             getRootElement: function getRootElement() {
@@ -1671,6 +1687,7 @@ define([
         getPrimaryTextEntry,
         migrateFeatureDataAttributesToPrimary,
         onTextEntryBeforeRemove,
+        registerTextEntryEvaluationFormSync,
         FEATURE_DATA_ATTRS,
         syncTextContainersFromDom,
         getTextEntrySerial,
