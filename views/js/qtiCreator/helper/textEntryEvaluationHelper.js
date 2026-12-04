@@ -44,6 +44,7 @@ define([
     const DATA_SCORING_MODEL = 'data-scoring-model';
     const DATA_SCORING_MODEL_RP_MANAGED = 'data-scoring-model-rp-managed';
     const TEXT_ENTRY_QTI_CLASS = 'textEntryInteraction';
+    const UMFI_ANCHOR_UPDATED_EVENT = 'textEntryUmfiAnchorUpdated.qti-creator';
     const PRIMARY_RESPONSE_IDENTIFIER = 'RESPONSE';
     const LEXICAL_GROUP_PREFIX = 'GROUP_';
     const GROUP_OUTCOME_SUFFIX = '_FOUND';
@@ -234,11 +235,10 @@ define([
             return;
         }
 
-        // ponytail: lazy require avoids a circular AMD dependency with textEntryEvaluationForm.
-        require('taoQtiItem/qtiCreator/helper/textEntryEvaluationForm').syncConfigFromForm(
-            widget.$responseForm,
-            widget
-        );
+        // ponytail: async require — no circular AMD dep; sync require breaks isolated QUnit modules.
+        require(['taoQtiItem/qtiCreator/helper/textEntryEvaluationForm'], function (textEntryEvaluationForm) {
+            textEntryEvaluationForm.syncConfigFromForm(widget.$responseForm, widget);
+        });
     };
 
     /**
@@ -419,10 +419,9 @@ define([
             lexicalGroups: getLexicalGroups(sampleInteraction)
         });
 
-        // ponytail: lazy require — keep open Response tabs on sibling gaps in sync.
-        require('taoQtiItem/qtiCreator/helper/textEntryEvaluationForm').syncOpenTextEntryWidgetStates(
-            anchor
-        );
+        if (typeof $ !== 'undefined') {
+            $(document).trigger(UMFI_ANCHOR_UPDATED_EVENT, [anchor]);
+        }
     };
 
     /**
@@ -1654,6 +1653,7 @@ define([
 
     return {
         UMFI_ITEM_TYPE,
+        UMFI_ANCHOR_UPDATED_EVENT,
         PRIMARY_RESPONSE_IDENTIFIER,
         DATA_ITEM_TYPE,
         DATA_UMFI_VALUES,

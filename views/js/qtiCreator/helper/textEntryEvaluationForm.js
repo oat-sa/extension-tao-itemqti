@@ -28,6 +28,7 @@ define([
 
     const NS = '.textEntryEvaluation';
     const DOC_NS = '.textEntryEvaluationDoc';
+    const ANCHOR_SYNC_NS = '.textEntryEvaluationAnchorSync';
     const DUPLICATE_VARIANT_MESSAGE = __('This variant already exists');
 
     /**
@@ -965,6 +966,15 @@ define([
             delete widget._addingLexicalField;
         }
     };
+
+    $(document).on(
+        `${evaluationHelper.UMFI_ANCHOR_UPDATED_EVENT}${ANCHOR_SYNC_NS}`,
+        function (event, anchor) {
+            if (anchor) {
+                syncOpenTextEntryWidgetStates(anchor);
+            }
+        }
+    );
 
     return {
         getTplData,
