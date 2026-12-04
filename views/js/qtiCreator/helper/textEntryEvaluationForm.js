@@ -38,6 +38,7 @@ define([
      * that can cancel the subsequent click on <a> elements.
      */
     let suppressVariantBlurCommit = false;
+    let umfiWidgetSyncInProgress = false;
 
     /**
      * After a pointer mousedown action, ignore the following click (including on a
@@ -181,7 +182,8 @@ define([
                 return;
             }
 
-            flushWidgetResponseForm(widget);
+            // ponytail: do not flush sibling DOM — stale evaluateAsUmfi checkboxes are item-level;
+            // rebuild from model via initResponseForm instead.
             answerStateHelper.initResponseForm(widget);
             answerStateHelper.forward(widget);
         });
@@ -215,20 +217,28 @@ define([
 
         evaluationHelper.persistEvaluationConfig(widget.element, config);
 
-        if (!umfiChanged) {
+        if (!umfiChanged || umfiWidgetSyncInProgress) {
             return;
         }
 
-        syncOpenTextEntryWidgetStates(widget.element, { excludeWidget: widget });
+        umfiWidgetSyncInProgress = true;
 
-        if (_.isFunction(widget.getCurrentState)) {
-            const currentState = widget.getCurrentState();
+        try {
+            syncOpenTextEntryWidgetStates(widget.element, { excludeWidget: widget });
 
-            if (currentState && currentState.name === 'answer') {
-                const answerStateHelper = require('taoQtiItem/qtiCreator/widgets/interactions/helpers/answerState');
+            if (_.isFunction(widget.getCurrentState)) {
+                const currentState = widget.getCurrentState();
 
-                answerStateHelper.forward(widget);
+                if (currentState && currentState.name === 'answer') {
+                    const answerStateHelper = require(
+                        'taoQtiItem/qtiCreator/widgets/interactions/helpers/answerState'
+                    );
+
+                    answerStateHelper.forward(widget);
+                }
             }
+        } finally {
+            umfiWidgetSyncInProgress = false;
         }
     };
 
@@ -447,15 +457,14 @@ define([
     const syncConfigFromForm = function syncConfigFromForm($responseForm, widget) {
         const config = getConfig(widget);
         const previousEvaluateAsUmfi = config.evaluateAsUmfi;
-        const $evaluateAsUmfi = $responseForm.find('input[name="evaluateAsUmfi"]');
+        const itemLevelConfig = evaluationHelper.getEvaluationConfig(widget.element);
 
-        if ($evaluateAsUmfi.length) {
-            config.evaluateAsUmfi = $evaluateAsUmfi.prop('checked');
-        }
-
-        config.allowLexicalFieldsOnScoring = $responseForm
-            .find('input[name="allowLexicalFieldsOnScoring"]')
-            .prop('checked');
+        // UMFI mode is item-level (primary TEI attrs). Per-widget checkboxes can be stale
+        // when several Response tabs stay open; only the evaluateAsUmfi change handler
+        // writes mode from DOM.
+        config.evaluateAsUmfi = itemLevelConfig.evaluateAsUmfi;
+        config.allowLexicalFieldsOnScoring = itemLevelConfig.allowLexicalFieldsOnScoring;
+        config.caseSensitive = itemLevelConfig.caseSensitive;
         config.lexicalGroups = readLexicalGroupsFromForm($responseForm, {
             caseSensitive: config.caseSensitive,
             existingGroups: config.lexicalGroups
@@ -733,7 +742,10 @@ define([
         });
 
         $responseForm.on(`change${NS}`, 'input[name="allowLexicalFieldsOnScoring"]', function () {
-            syncConfigFromForm($responseForm, widget);
+            const config = getConfig(widget);
+
+            config.allowLexicalFieldsOnScoring = $(this).prop('checked');
+            setConfig(widget, config);
         });
 
         $responseForm.on(`input${NS}`, '.lexical-field-canonical', debouncedSyncCanonical);

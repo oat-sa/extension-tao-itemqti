@@ -186,6 +186,10 @@ define([
             if (this.restoreForward) {
                 answerStateHelper.forward = this.restoreForward;
             }
+
+            if (this.restoreGetEvaluationConfig) {
+                evaluationHelper.getEvaluationConfig = this.restoreGetEvaluationConfig;
+            }
         }
     });
 
@@ -381,7 +385,7 @@ define([
         textEntryEvaluationForm.unbindEvents($responseForm, sourceWidget);
     });
 
-    QUnit.test('syncConfigFromForm uses evaluateAsUmfi snapshot before mutating cached config', function (assert) {
+    QUnit.test('syncConfigFromForm ignores stale evaluateAsUmfi checkbox in DOM', function (assert) {
         const item = {};
         const interaction = {
             getRootElement: function getRootElement() {
@@ -394,9 +398,9 @@ define([
                 return { name: 'answer' };
             },
             _textEntryEvaluationConfig: {
-                evaluateAsUmfi: false,
+                evaluateAsUmfi: true,
                 allowLexicalFieldsOnScoring: false,
-                caseSensitive: false,
+                caseSensitive: true,
                 lexicalGroups: []
             }
         };
@@ -407,23 +411,37 @@ define([
         };
         const initCalls = [];
         const forwardCalls = [];
+        const persistCalls = [];
         const $responseForm = $(
             '<div class="response-form">' +
-                '<input type="checkbox" name="evaluateAsUmfi" checked="checked" />' +
+                '<div class="text-entry-evaluation-panel">' +
+                '<input type="checkbox" name="evaluateAsUmfi" />' +
                 '<input type="checkbox" name="allowLexicalFieldsOnScoring" />' +
                 '<div class="lexical-field-groups"></div>' +
+                '</div>' +
                 '</div>'
         );
 
         this.restoreGetItemTextEntries = evaluationHelper.getItemTextEntries;
         this.restorePersistEvaluationConfig = evaluationHelper.persistEvaluationConfig;
+        this.restoreGetEvaluationConfig = evaluationHelper.getEvaluationConfig;
         this.restoreInitResponseForm = answerStateHelper.initResponseForm;
         this.restoreForward = answerStateHelper.forward;
 
         evaluationHelper.getItemTextEntries = function getItemTextEntries() {
             return [textEntryWithWidget(otherAnswerWidget), textEntryWithWidget(sourceWidget)];
         };
-        evaluationHelper.persistEvaluationConfig = function persistEvaluationConfig() {};
+        evaluationHelper.getEvaluationConfig = function getEvaluationConfig() {
+            return {
+                evaluateAsUmfi: true,
+                allowLexicalFieldsOnScoring: false,
+                caseSensitive: true,
+                lexicalGroups: []
+            };
+        };
+        evaluationHelper.persistEvaluationConfig = function persistEvaluationConfig(element, config) {
+            persistCalls.push(config.evaluateAsUmfi);
+        };
 
         answerStateHelper.initResponseForm = function initResponseForm(widget) {
             initCalls.push(widget);
@@ -434,7 +452,11 @@ define([
 
         textEntryEvaluationForm.syncConfigFromForm($responseForm, sourceWidget);
 
-        assert.deepEqual(initCalls, [otherAnswerWidget]);
-        assert.deepEqual(forwardCalls, [otherAnswerWidget, sourceWidget]);
+        assert.deepEqual(initCalls, [], 'stale unchecked checkbox must not trigger UMFI propagation');
+        assert.deepEqual(forwardCalls, []);
+        assert.ok(
+            persistCalls.length > 0 && persistCalls.every(enabled => enabled === true),
+            'persist keeps item-level UMFI from model'
+        );
     });
 });
