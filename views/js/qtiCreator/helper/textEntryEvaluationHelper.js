@@ -316,6 +316,30 @@ define([
     };
 
     /**
+     * Keep feature data on the next primary text entry when the current one is removed.
+     *
+     * @param {Object} interaction
+     */
+    const migrateFeatureDataAttributesBeforeRemoval = function migrateFeatureDataAttributesBeforeRemoval(interaction) {
+        const textEntries = getItemTextEntries(interaction);
+
+        if (getPrimaryTextEntry(textEntries) !== interaction || textEntries.length < 2) {
+            return;
+        }
+
+        const primaryTextEntry = migrateFeatureDataAttributesToPrimary(interaction);
+        const nextPrimaryTextEntry = textEntries[1];
+
+        _.forEach(FEATURE_DATA_ATTRS, name => {
+            const value = primaryTextEntry.attr(name);
+
+            if (!_.isUndefined(value) && value !== null) {
+                nextPrimaryTextEntry.attr(name, value);
+            }
+        });
+    };
+
+    /**
      * @param {Object} interaction
      * @returns {boolean}
      */
@@ -501,7 +525,7 @@ define([
      * @param {Object[]} lexicalGroups
      */
     const syncCorrectResponses = function syncCorrectResponses(interaction, lexicalGroups) {
-        const groupsInCreationOrder = getScorableLexicalGroups(lexicalGroups.slice().reverse());
+        const groupsInCreationOrder = getScorableLexicalGroups(lexicalGroups);
 
         if (!groupsInCreationOrder.length) {
             return;
@@ -825,6 +849,48 @@ define([
     };
 
     /**
+     * Remove response declarations that no remaining interaction references.
+     *
+     * @param {Object} item
+     */
+    const removeOrphanResponseDeclarations = function removeOrphanResponseDeclarations(item) {
+        if (
+            !item ||
+            !_.isFunction(item.getInteractions) ||
+            !_.isFunction(item.getResponses) ||
+            !_.isFunction(item.deleteResponseDeclaration)
+        ) {
+            return;
+        }
+
+        const responseIdentifiers = _.reduce(
+            item.getInteractions(),
+            (identifiers, interaction) => {
+                const identifier = interaction && _.isFunction(interaction.attr)
+                    ? interaction.attr('responseIdentifier')
+                    : null;
+
+                if (identifier) {
+                    identifiers.push(identifier);
+                }
+
+                return identifiers;
+            },
+            []
+        );
+
+        _.forEach(item.getResponses(), response => {
+            if (
+                response &&
+                _.isFunction(response.attr) &&
+                !_.includes(responseIdentifiers, response.attr('identifier'))
+            ) {
+                item.deleteResponseDeclaration(response);
+            }
+        });
+    };
+
+    /**
      * @param {Object} item
      */
     const ensurePersistedBeforeSave = function ensurePersistedBeforeSave(item) {
@@ -837,6 +903,7 @@ define([
         // Align model placeholder order with the editor, then re-anchor feature data-*.
         syncTextContainersFromDom(item);
         migrateFeatureDataAttributesToPrimary(sampleInteraction);
+        removeOrphanResponseDeclarations(item);
 
         const primaryTextEntry = getPrimaryTextEntry(getItemTextEntries(sampleInteraction));
 
@@ -1552,8 +1619,10 @@ define([
         getItemTextEntries,
         getPrimaryTextEntry,
         migrateFeatureDataAttributesToPrimary,
+        migrateFeatureDataAttributesBeforeRemoval,
         FEATURE_DATA_ATTRS,
         syncTextContainersFromDom,
+        removeOrphanResponseDeclarations,
         getTextEntrySerial,
         getTextEntryResponseIdentifier,
         getTextEntryResponseIdentifiers,
