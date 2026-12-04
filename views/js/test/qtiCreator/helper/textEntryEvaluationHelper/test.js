@@ -382,6 +382,7 @@ define([
         item.getResponseDeclaration = identifier => {
             return identifier === 'RESPONSE' ? responseDeclaration : null;
         };
+        item.find = () => null;
         item.deleteResponseDeclaration = response => removedResponses.push(response);
         Object.keys(featureData).forEach(name => primaryEntry.attr(name, featureData[name]));
 
@@ -397,19 +398,26 @@ define([
 
     QUnit.test('keeps feature data when deleting a container with the primary text entry', assert => {
         const primaryEntry = createTextEntry(null, 'primary');
+        const secondEntry = createTextEntry(null, 'second');
         const survivingEntry = createTextEntry(null, 'survivor');
+        const containerData = { deleting: true };
         const removedContainer = {
             serial: 'removed_container',
-            elements: { primary: primaryEntry },
-            bdy: '{{primary}}',
+            elements: { primary: primaryEntry, second: secondEntry },
+            bdy: '{{primary}}{{second}}',
             body: function () {
                 return this.bdy;
             },
             getElements: function () {
                 return this.elements;
             },
-            data: function (name) {
-                return name === 'deleting';
+            data: function (name, value) {
+                if (arguments.length > 1) {
+                    containerData[name] = value;
+                    return this;
+                }
+
+                return containerData[name];
             }
         };
         const itemBody = {
@@ -444,14 +452,26 @@ define([
         primaryEntry.getRootElement = function () {
             return item;
         };
-        primaryEntry.parent = removedContainer;
+        secondEntry.getRootElement = function () {
+            return item;
+        };
         survivingEntry.getRootElement = function () {
             return item;
         };
-        Object.keys(featureData).forEach(name => primaryEntry.attr(name, featureData[name]));
+        Object.keys(featureData).forEach(name => survivingEntry.attr(name, featureData[name]));
 
         evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+        primaryEntry.parent = function () {
+            return removedContainer;
+        };
+        secondEntry.parent = function () {
+            return removedContainer;
+        };
+        removedContainer.data('deleting', false);
+
+        // Container.beforeRemove calls child hooks after the deleting state exits.
         evaluationHelper.migrateFeatureDataAttributesBeforeRemoval(primaryEntry);
+        evaluationHelper.migrateFeatureDataAttributesBeforeRemoval(secondEntry);
 
         Object.keys(featureData).forEach(name => {
             assert.strictEqual(
@@ -460,6 +480,128 @@ define([
                 `${name} moves outside the removed container`
             );
         });
+    });
+
+    QUnit.test('moves feature data from a removed non-primary text entry to the surviving primary', assert => {
+        const primaryEntry = createTextEntry(null, 'primary');
+        const removedEntry = createTextEntry(null, 'removed');
+        const removedContainer = {
+            elements: { removed: removedEntry },
+            bdy: '{{removed}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const itemBody = {
+            elements: { primary: primaryEntry, removed_container: removedContainer },
+            bdy: '{{primary}}{{removed_container}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+        const featureData = {
+            'data-item-type': 'umfi-open',
+            'data-umfi-values': '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]',
+            'data-case-sensitive': 'true',
+            'data-scoring-model': '{"2":1}'
+        };
+
+        primaryEntry.getRootElement = function () {
+            return item;
+        };
+        removedEntry.getRootElement = function () {
+            return item;
+        };
+        Object.keys(featureData).forEach(name => removedEntry.attr(name, featureData[name]));
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+
+        Object.keys(featureData).forEach(name => {
+            assert.strictEqual(primaryEntry.attr(name), featureData[name], `${name} moves to the surviving primary`);
+            assert.strictEqual(removedEntry.attr(name), void 0, `${name} is removed with its old entry`);
+        });
+    });
+
+    QUnit.test('includes prompt text entries when transferring data before container removal', assert => {
+        const promptEntry = createTextEntry(null, 'prompt_entry');
+        const survivingEntry = createTextEntry(null, 'survivor');
+        const prompt = {
+            elements: { prompt_entry: promptEntry },
+            bdy: '{{prompt_entry}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const removedContainer = {
+            elements: {},
+            bdy: '',
+            prompt,
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const itemBody = {
+            elements: { removed_container: removedContainer, survivor: survivingEntry },
+            bdy: '{{removed_container}}{{survivor}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+
+        promptEntry.getRootElement = function () {
+            return item;
+        };
+        survivingEntry.getRootElement = function () {
+            return item;
+        };
+        promptEntry.attr('data-item-type', 'umfi-closed');
+        promptEntry.attr('data-umfi-values', '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]');
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+
+        assert.strictEqual(survivingEntry.attr('data-item-type'), 'umfi-closed');
+        assert.strictEqual(
+            survivingEntry.attr('data-umfi-values'),
+            promptEntry.attr('data-umfi-values'),
+            'lexicon data moves from the removed prompt entry'
+        );
     });
 
     QUnit.test('migrates feature data-* across nested text _container after insert-before', assert => {

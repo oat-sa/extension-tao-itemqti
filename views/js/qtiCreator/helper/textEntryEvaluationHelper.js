@@ -161,6 +161,19 @@ define([
 
         const body = getContainerBodyString(container);
         const elements = getContainerElements(container);
+        const visitPrompt = function visitPrompt(prompt) {
+            let promptBody;
+
+            if (_.isFunction(prompt.getBody)) {
+                promptBody = prompt.getBody();
+            } else if (prompt.elements || _.isFunction(prompt.getElements) || _.isFunction(prompt.body)) {
+                promptBody = prompt;
+            } else {
+                promptBody = prompt.bdy || prompt;
+            }
+
+            collectTextEntriesInDocumentOrder(promptBody, acc, seen);
+        };
         const visitElement = function visitElement(elt, serial) {
             if (!elt || (serial && seen[serial])) {
                 return;
@@ -176,16 +189,13 @@ define([
 
             if (_.isFunction(elt.getBody)) {
                 collectTextEntriesInDocumentOrder(elt.getBody(), acc, seen);
+                if (elt.prompt) {
+                    visitPrompt(elt.prompt);
+                }
             } else if (elt.elements || elt.bdy || _.isFunction(elt.body)) {
                 collectTextEntriesInDocumentOrder(elt, acc, seen);
-            }
-
-            if (elt.prompt) {
-                const promptBody = _.isFunction(elt.prompt.getBody)
-                    ? elt.prompt.getBody()
-                    : elt.prompt.bdy || elt.prompt;
-
-                collectTextEntriesInDocumentOrder(promptBody, acc, seen);
+            } else if (elt.prompt) {
+                visitPrompt(elt.prompt);
             }
         };
 
@@ -197,13 +207,15 @@ define([
                 const serial = match[1];
                 visitElement(elements[serial], serial);
             }
-
-            return;
+        } else {
+            _.forEach(elements, (elt, serial) => {
+                visitElement(elt, serial);
+            });
         }
 
-        _.forEach(elements, (elt, serial) => {
-            visitElement(elt, serial);
-        });
+        if (container.prompt) {
+            visitPrompt(container.prompt);
+        }
     };
 
     /**
@@ -280,14 +292,24 @@ define([
      * @returns {Object|null}
      */
     const getDeletingContainerAncestor = function getDeletingContainerAncestor(interaction) {
-        let parent = interaction && interaction.parent;
+        const getParentElement = function getParentElement(element) {
+            if (!element) {
+                return null;
+            }
+
+            return _.isFunction(element.parent) ? element.parent() : element.parent;
+        };
+        let parent = getParentElement(interaction);
 
         while (parent) {
-            if (_.isFunction(parent.data) && parent.data('deleting')) {
+            if (
+                _.isFunction(parent.data) &&
+                (parent.data('deleting') || parent.data('removingTextEntryContainer'))
+            ) {
                 return parent;
             }
 
-            parent = parent.parent;
+            parent = getParentElement(parent);
         }
 
         return null;
@@ -394,6 +416,11 @@ define([
             return;
         }
 
+        if (_.isFunction(container.data)) {
+            // The widget state clears `deleting` before Container.beforeRemove runs.
+            container.data('removingTextEntryContainer', true);
+        }
+
         const sampleInteraction = {
             getRootElement: function getRootElement() {
                 return item;
@@ -402,7 +429,12 @@ define([
         const textEntries = getItemTextEntries(sampleInteraction);
         const primaryTextEntry = getPrimaryTextEntry(textEntries);
 
-        if (!primaryTextEntry || !_.includes(removedTextEntries, primaryTextEntry)) {
+        if (!primaryTextEntry) {
+            return;
+        }
+
+        if (!_.includes(removedTextEntries, primaryTextEntry)) {
+            migrateFeatureDataAttributesToPrimary(sampleInteraction);
             return;
         }
 
