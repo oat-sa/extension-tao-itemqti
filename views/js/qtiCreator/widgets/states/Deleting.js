@@ -3,11 +3,12 @@ define([
     'jquery',
     'taoQtiItem/qtiCreator/widgets/states/factory',
     'taoQtiItem/qtiCreator/widgets/helpers/deletingState',
+    'taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper',
     'taoQtiItem/qtiCreator/helper/gridUnits',
     'taoQtiItem/qtiCreator/widgets/helpers/comments',
     'taoQtiItem/qtiCreator/editor/gridEditor/helper',
     'taoQtiItem/qtiCreator/editor/gridEditor/content'
-], function (_, $, stateFactory, deletingHelper, gridUnits, comments, gridHelper, contentHelper) {
+], function (_, $, stateFactory, deletingHelper, textEntryEvaluationHelper, gridUnits, comments, gridHelper, contentHelper) {
     const DeletingState = stateFactory.create(
         'deleting',
         function init() {
@@ -206,6 +207,10 @@ define([
 
         // remove inner widgets
         const container = this.widget.element;
+        const item = container && container.getRootElement && container.getRootElement();
+
+        textEntryEvaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, container);
+
         const elements =  container.getBody ? container.getBody().elements : container.elements;
         if (elements) {
             _.forEach(_.values(elements), function (elt) {
