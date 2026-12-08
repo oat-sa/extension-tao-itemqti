@@ -27,6 +27,12 @@ use oat\taoQtiItem\model\qti\Resource as QtiResource;
 
 class AssetManager
 {
+    /** Reference attributes whose value can point to the imported file. */
+    private const REFERENCE_ATTRIBUTES = 'href|src|data|poster';
+
+    /** Relative prefixes that may precede the file name inside a reference: "./", "../", "../../" and so on. */
+    private const REFERENCE_PATH_PREFIX = '(?:\.{1,2}/)*';
+
     /**
      * @var array of AssetHandler
      */
@@ -303,7 +309,9 @@ class AssetManager
                 $info = $assetHandler->handle($absolutePath, $relativePath);
 
                 if ($relativePath != ltrim($info['uri'], '/')) {
-                    $this->setItemContent(str_replace($relativePath, $info['uri'], $this->getItemContent()));
+                    $this->setItemContent(
+                        $this->replaceAssetReference($this->getItemContent(), $relativePath, $info['uri'])
+                    );
                 }
 
                 //Break chain of asset handler, first applicable is taken
@@ -313,5 +321,59 @@ class AssetManager
         throw new AssetManagerException(
             'Unable to import auxiliary & dependency files. No asset handler applicable to file : ' . $relativePath
         );
+    }
+
+    /**
+     * Rewrites the references to one imported file inside the item XML.
+     *
+     * Only whole references are replaced: the value of a reference attribute (href, src, data, poster) and a CSS
+     * url() entry. Text mentioning the file name, an absolute URL pointing elsewhere and other files whose name
+     * merely ends with the same string (theme.css.bak, custom-theme.css) are left untouched.
+     */
+    private function replaceAssetReference(string $itemContent, string $relativePath, string $uri): string
+    {
+        $target = $this->buildReferenceTargetPattern($relativePath);
+
+        $replaced = preg_replace_callback(
+            '~(?<![\w-])(?P<prefix>(?i:' . self::REFERENCE_ATTRIBUTES . ')\s*=\s*)(?P<quote>[\"\'])'
+            . self::REFERENCE_PATH_PREFIX . $target . '\k<quote>~',
+            static function (array $match) use ($uri): string {
+                return $match['prefix'] . $match['quote'] . $uri . $match['quote'];
+            },
+            $itemContent
+        );
+
+        if ($replaced === null) {
+            return $itemContent;
+        }
+
+        $replaced = preg_replace_callback(
+            '~(?P<prefix>(?i:url)\(\s*)'
+            . '(?P<quote>&quot;|&#0*34;|&#x0*22;|&#0*39;|&#x0*27;|&apos;|[\\"\']?)'
+            . self::REFERENCE_PATH_PREFIX . $target . '\k<quote>(?P<suffix>\s*\))~',
+            static function (array $match) use ($uri): string {
+                return $match['prefix'] . $match['quote'] . $uri . $match['quote'] . $match['suffix'];
+            },
+            $replaced
+        );
+
+        return $replaced ?? $itemContent;
+    }
+
+    /**
+     * A path can be written with a literal space or percent-encoded, both spellings have to match.
+     */
+    private function buildReferenceTargetPattern(string $relativePath): string
+    {
+        $variants = array_unique([$relativePath, str_replace(' ', '%20', $relativePath)]);
+
+        $quoted = array_map(
+            static function (string $path): string {
+                return preg_quote($path, '~');
+            },
+            $variants
+        );
+
+        return '(?:' . implode('|', $quoted) . ')';
     }
 }
