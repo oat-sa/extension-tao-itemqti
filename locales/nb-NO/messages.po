@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: nb_NO\n"
@@ -1467,6 +1467,9 @@ msgstr "kobling av et par"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "En eller flere QTI-komponenter støttes ikke av systemet. Systemet returnerte følgende feil: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Bare CSS-stilsett kan legges til i elementet."
+
 msgid "or more"
 msgstr "eller mer"
 
@@ -2139,6 +2142,9 @@ msgstr "Filstien til objektet."
 msgid "The file path to the shared stimulus."
 msgstr "Filstien til delt innhold."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Filen “%s” kan ikke brukes som et stilark: den er ikke CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "Formatkonverteringsbeskrivelsen som skal brukes når du konverterer numeriske verdier til strenger. Se regler for QTI-nummerformatering for detaljer."
 
@@ -2271,6 +2277,12 @@ msgstr "Det minste antallet valg som kandidaten må velge for å avgi et gyldig 
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Det minste antallet valg dette alternativet må være knyttet til for å danne et gyldig svar."
 
+msgid "The name cannot be empty."
+msgstr "Navnet kan ikke være tomt."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Navnet kan ikke inneholde en skråstrek: Mappen er ikke en del av navnet."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "Tallbasen som skal brukes ved konvertering av heltallsvariabler til strenger med i -konverteringstypekoden."
 
@@ -2306,6 +2318,12 @@ msgstr "Formhøyden i piksler. Denne verdien kan skaleres når bakgrunnsbildest�
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "Formbredden i piksler. Denne verdien kan skaleres når bakgrunnsbildestørrelsen er tilpasset innholdsboksen"
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "Stilene kan ikke gis nytt navn akkurat nå: bruken kan ikke verifiseres. Ingenting ble endret, prøv igjen."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Stilarkene kunne ikke omdøpes, prøv på nytt."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "Målet må være en forekomst av DOMDocumentet"
@@ -2367,8 +2385,20 @@ msgstr "Dette er påkrevd"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr ""
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Denne stilsettet kan ikke slettes akkurat nå: dens bruk kan ikke verifiseres. Ingenting ble slettet, prøv igjen."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Dette stilarket er ikke funnet på serveren. Det kan være lurt å slette denne referansen"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Dette stilsettet lagres i mediebiblioteket. Fjerning fra elementet fjerner tilknytningen, filen forblir i biblioteket. Elementet vil bli automatisk lagret etter fjerningen, fortsette?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Denne stilsettet brukes i %s elementer. Fjern det fra disse elementene før du sletter det."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Denne stilsettet brukes i %s element(er). Gi det nytt navn til alt det brukes. Fortsett?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr ""
@@ -2438,6 +2468,9 @@ msgstr "angre"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "Ukjent $-nøkkel for å registrere MetadataService-forekomst"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Avbestilt"
