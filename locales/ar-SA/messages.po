@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:36\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ar\n"
@@ -1468,6 +1468,9 @@ msgstr "رابط مزدوج واحد"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "لا يدعم النظام مكونًا أو أكثر من مكونات QTI. أرجع النظام الخطأ التالي: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "يمكن فقط إضافة ورقات أنماط CSS إلى العنصر."
+
 msgid "or more"
 msgstr "أو أكثر"
 
@@ -2140,6 +2143,9 @@ msgstr "مسار الملف إلى الكائن."
 msgid "The file path to the shared stimulus."
 msgstr "مسار الملف إلى الحافز المشترك."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "لا يمكن استخدام الملف \"%s\" كورقة نمط: إنه ليس CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "محدد تحويل التنسيق المراد استخدامه عند تحويل القيم الرقمية إلى سلاسل. راجع قواعد تنسيق رقم QTI للحصول على التفاصيل."
 
@@ -2272,6 +2278,12 @@ msgstr "الحد الأدنى لعدد الاختيارات المطلوب من 
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "الحد الأدنى لعدد الاختيارات التي يجب أن يقترن بها هذا الاختيار لتكوين استجابة صالحة."
 
+msgid "The name cannot be empty."
+msgstr "لا يمكن أن يكون الاسم فارغاً."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "الاسم لا يمكن أن يحتوي على خط ما: المجلد ليس جزءا من الاسم."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "الأساس الرقمي المراد استخدامه عند تحويل متغيرات عدد صحيح إلى سلاسل برمز نوع التحويل i."
 
@@ -2307,6 +2319,12 @@ msgstr "ارتفاع الشكل بالبكسل. يمكن تغيير حجم هذ�
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "عرض الشكل بالبكسل. يمكن تغيير حجم هذه القيمة عندما يتم تكييف حجم صورة الخلفية مع الحاوية الخاصة بها"
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "لا يمكن إعادة تسمية ورقة النمط الآن: لا يمكن التحقق من استخدامها. لم يتغير أي شيء، يرجى المحاولة مرة أخرى."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "تعذر إعادة تسمية ورقة الأنماط، الرجاء المحاولة مرة أخرى."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "يجب أن يكون الهدف مثيل DOMDocument"
@@ -2368,8 +2386,20 @@ msgstr "هذا مطلوب"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "هذا يظهر أو يخفي مشغل الصوت بأكمله من العرض. لن يكون متاجر الاختبار قادرين على تشغيل أو إيقاف مؤقت أو تغيير مستوى الصوت."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "لا يمكن حذف ورقة النمط هذه الآن: لا يمكن التحقق من استخدامها. لم يتم حذف أي شيء، الرجاء المحاولة مرة أخرى."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "لم يتم العثور على ورقة الأنماط هذه على الخادم. قد ترغب في حذف هذا المرجع"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "ورقة النمط هذه مخزنة في مكتبة الوسائط. إزالتها من العنصر فقط يزيل الرابطة، ويبقى الملف في المكتبة. سيتم حفظ العنصر تلقائياً بعد الإزالة، هل تريد المتابعة؟"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "يتم استخدام ورقة النمط هذه في عنصر %s . قم بإزالتها من تلك العناصر قبل حذفها."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "يتم استخدام ورقة النمط هذه في عنصر %s . إعادة تسميتها تغير الاسم في كل مكان تستخدم فيه. هل تريد المتابعة؟"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "لا تتبع هذه القيمة إرشادات سمات التنقيط. لن يكون متوافقًا مع التنقيط اليدوي لـ TAO"
@@ -2439,6 +2469,9 @@ msgstr "الغاء التحميل"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "key$  غير معروف لتسجيل مثيل MetadataService"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "غير مرتبة"
