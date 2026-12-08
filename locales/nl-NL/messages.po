@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: nl\n"
@@ -1468,6 +1468,9 @@ msgstr "een paar associaties"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Een of meedere QTI-componenten worden niet door het systeem ondersteund. Het systeem heeft de volgende fout geretourneerd: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Alleen CSS stylesheets kunnen aan het item worden toegevoegd."
+
 msgid "or more"
 msgstr "of meer"
 
@@ -2140,6 +2143,9 @@ msgstr "Het bestandspad naar het object."
 msgid "The file path to the shared stimulus."
 msgstr "Het bestand pad naar de gedeelde stimulus."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Het bestand \"%s\" kan niet als stijlblad worden gebruikt: het is niet CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "De opmaak conversie specifier om te gebruiken bij het converteren van numerieke waarden naar strings. Zie QTI Number Formatting Rules voor details."
 
@@ -2272,6 +2278,12 @@ msgstr "Het minimum aantal keuzes dat een kandidaat moet maken om tot een geldig
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Het minimum aantal keuzes waarmee deze keuze moet worden geassocieerd om tot een geldig antwoord te komen."
 
+msgid "The name cannot be empty."
+msgstr "De naam mag niet leeg zijn."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "De naam mag geen slash bevatten: de map maakt geen deel uit van de naam."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "De numerieke basis om te gebruiken bij het converteren van gehele variabelen naar strings met de i-conversiecode."
 
@@ -2307,6 +2319,12 @@ msgstr "De hoogte van de vorm in pixels. Deze waarde kan geschaald worden indien
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "De breedte van de vorm in pixels. Deze waarde kan geschaald worden indien de afbeelding van de achtergrond is gekoppeld aan zijn container"
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "Het stylesheet kan nu niet worden hernoemd: het gebruik kan niet worden geverifieerd. Er is niets veranderd, probeer het opnieuw."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Het stijlblad kon niet worden hernoemd, probeer het opnieuw."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "Het doel moet een instantie zijn van het DOMDocument"
@@ -2368,8 +2386,20 @@ msgstr "Dit is vereist"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Deze serie toont of verbergt de hele audiospeler vanuit de weergave. Test takers kunnen het volume niveau niet afspelen, pauzeren of wijzigen."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Deze stylesheet kan momenteel niet worden verwijderd: het gebruik kan niet worden geverifieerd. Er is niets verwijderd, probeer het opnieuw."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Dit stijlblad kan niet worden gevonden op de server. Misschien wilt u deze verwijzing verwijderen?"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Deze stylesheet wordt opgeslagen in de Media Bibliotheek. Verwijderen van het item verwijdert alleen de associatie, het bestand blijft in de bibliotheek. Het item zal automatisch worden opgeslagen na het verwijderen, doorgaan?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Deze stylesheet wordt gebruikt in %s item(s). Verwijder het uit deze items voor het verwijderen."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Deze stijlblad wordt gebruikt in %s item(s). Hernoemen verandert de naam overal die wordt gebruikt. Doorgaan?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Deze waarde volgt de richtsnoeren van de score niet en is niet compatibel met de TAO handmatige score"
@@ -2439,6 +2469,9 @@ msgstr "ongedaan maken"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "Onbekende $key om MetadataService instantie te registreren"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Ongesorteerd"

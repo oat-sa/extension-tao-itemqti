@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: pt\n"
@@ -1468,6 +1468,9 @@ msgstr "um par de associação"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Um ou mais componentes QTI não são suportados pelo sistema. O sistema retornou o seguinte erro: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Somente folhas de estilos CSS podem ser adicionadas ao item."
+
 msgid "or more"
 msgstr "ou mais"
 
@@ -2140,6 +2143,9 @@ msgstr "O caminho do arquivo para o objeto."
 msgid "The file path to the shared stimulus."
 msgstr "O caminho para o estímulo compartilhado."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "O arquivo “%s” não pode ser usado como uma folha de estilo: não é CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "O especificador de conversão de formato usado ao converter valores numéricos em strings. Veja as regras de formatação de números QTI para detalhes."
 
@@ -2272,6 +2278,12 @@ msgstr "O número mínimo de escolhas que o candidato é necessário para seleci
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "O número mínimo de escolhas que esta escolha deve ser associada para formar uma resposta válida."
 
+msgid "The name cannot be empty."
+msgstr "O nome não pode estar vazio."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "O nome não pode conter uma barra: a pasta não faz parte do nome."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "A base de números a ser usada ao converter variáveis inteiras para strings com o código do tipo i de conversão."
 
@@ -2307,6 +2319,12 @@ msgstr "A altura da forma em pixels. Este valor pode ser escalonado quando o tam
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "A largura da forma em pixels. Este valor pode ser escalonado quando o tamanho da imagem de fundo é adaptado ao seu contêiner"
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "A folha de estilos não pode ser renomeada agora: seu uso não pode ser verificado. Nada foi alterado, por favor, tente novamente."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Não foi possível renomear a folha de estilos, por favor tente novamente."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "O alvo deve ser uma instância do DOMDocument"
@@ -2368,8 +2386,20 @@ msgstr "Isto é necessário"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Isto mostra ou oculta todo o reprodutor de áudio da visualização. Os testes não serão capazes de tocar, pausar, ou alterar o nível do volume."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Esta folha de estilos não pode ser excluída agora: seu uso não pode ser verificado. Nada foi excluído, por favor, tente novamente."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Esta folha de estilos não foi encontrada no servidor. Você pode querer excluir esta referência"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Esta folha de estilos é armazenada na Biblioteca de Mídias. Removendo-a do item somente remove a associação, o arquivo permanece na biblioteca. O item será salvo automaticamente após a remoção, continuar?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Esta folha de estilos é usada em %s item(s). Exclua destes itens antes de excluí-lo."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Esta folha de estilos é usada em %s item(s). Renomeá-lo altera o nome em todos os lugares em que é usado. Continuar?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Este valor não segue diretrizes de pontuação porque não será compatível com Pontuação Manual TAO"
@@ -2439,6 +2469,9 @@ msgstr "desfazer"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "$key Desconhecido para registrar instância de Metadados"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Desordenado"
