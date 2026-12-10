@@ -28,7 +28,7 @@
     <span class="tooltip-content">{{__ "Sets how tall each choice appears in the dropdown."}}</span>
     <select id="dropdownHeight" name="dropdownHeight" class="select2" data-has-search="false">
         {{#each dropdownHeights}}
-        <option value="{{value}}" {{#if selected}}selected="selected"{{/if}}>{{label}}</option>
+        <option value="{{value}}" {{#if selected}}selected="selected"{{/if}}>{{__ label}}</option>
         {{/each}}
     </select>
 </div>

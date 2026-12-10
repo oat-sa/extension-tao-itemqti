@@ -3,11 +3,16 @@ define([
     'taoQtiItem/qtiCreator/widgets/states/factory',
     'taoQtiItem/qtiCreator/widgets/interactions/states/Question',
     'taoQtiItem/qtiCreator/widgets/helpers/formElement',
+    'taoQtiItem/qtiCreator/widgets/interactions/inlineChoiceInteraction/states/inlineChoiceDropdownHeight',
     'tpl!taoQtiItem/qtiCreator/tpl/forms/interactions/inlineChoice',
     'services/features'
-], function ($, stateFactory, Question, formElement, formTpl, features) {
-    const HEIGHT_CLASS_PREFIX = 'qti-dropdown-height-';
-    const DROPDOWN_HEIGHTS = ['small', 'medium', 'large', 'extra-large'];
+], function ($, stateFactory, Question, formElement, dropdownHeightHelper, formTpl, features) {
+    const {
+        DROPDOWN_HEIGHTS,
+        parseDropdownHeight,
+        applyDropdownHeightClass
+    } = dropdownHeightHelper;
+
     const DROPDOWN_HEIGHT_LABELS = {
         small: 'Small',
         medium: 'Medium',
@@ -15,49 +20,7 @@ define([
         'extra-large': 'Extra large'
     };
 
-    /**
-     * @param {string} [className]
-     * @returns {string}
-     */
-    function parseDropdownHeight(className) {
-        const found = DROPDOWN_HEIGHTS.find(height => {
-            return new RegExp(`\\b${HEIGHT_CLASS_PREFIX}${height}\\b`).test(className || '');
-        });
-        return found || 'small';
-    }
-
-    /**
-     * @param {string} [className]
-     * @param {string} dropdownHeight
-     * @returns {string}
-     */
-    function mergeDropdownHeightClass(className, dropdownHeight) {
-        const classes = (className || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .filter(token => !token.startsWith(HEIGHT_CLASS_PREFIX));
-
-        if (dropdownHeight && dropdownHeight !== 'small' && DROPDOWN_HEIGHTS.includes(dropdownHeight)) {
-            classes.push(`${HEIGHT_CLASS_PREFIX}${dropdownHeight}`);
-        }
-
-        return classes.join(' ');
-    }
-
-    /**
-     * @param {object} interaction
-     * @param {string} dropdownHeight
-     */
-    function applyDropdownHeightClass(interaction, dropdownHeight) {
-        const className = mergeDropdownHeightClass(interaction.attr('class'), dropdownHeight);
-        if (className) {
-            interaction.attr('class', className);
-        } else {
-            interaction.removeAttr('class');
-        }
-    }
-
-  var InlineChoiceInteractionStateQuestion = stateFactory.extend(
+    var InlineChoiceInteractionStateQuestion = stateFactory.extend(
         Question,
         function () {
             var $mainOption = this.widget.$container.find('.main-option'),
