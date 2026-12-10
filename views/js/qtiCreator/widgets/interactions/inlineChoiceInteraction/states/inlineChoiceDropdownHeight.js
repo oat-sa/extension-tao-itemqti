@@ -24,12 +24,27 @@ define([], function () {
 
     /**
      * @param {string} [className]
+     * @returns {string[]}
+     */
+    function splitClassName(className) {
+        return (className || '').trim().split(' ').filter(Boolean);
+    }
+
+    /**
+     * @param {string} height
+     * @returns {string}
+     */
+    function heightClassToken(height) {
+        return HEIGHT_CLASS_PREFIX + height;
+    }
+
+    /**
+     * @param {string} [className]
      * @returns {string}
      */
     function parseDropdownHeight(className) {
-        const found = DROPDOWN_HEIGHTS.find(height => {
-            return new RegExp(`\\b${HEIGHT_CLASS_PREFIX}${height}\\b`).test(className || '');
-        });
+        const tokens = splitClassName(className);
+        const found = DROPDOWN_HEIGHTS.find(height => tokens.includes(heightClassToken(height)));
         return found || 'small';
     }
 
@@ -39,10 +54,7 @@ define([], function () {
      * @returns {string}
      */
     function mergeDropdownHeightClass(className, dropdownHeight) {
-        const classes = (className || '')
-            .split(/\s+/)
-            .filter(Boolean)
-            .filter(token => !token.startsWith(HEIGHT_CLASS_PREFIX));
+        const classes = splitClassName(className).filter(token => !token.startsWith(HEIGHT_CLASS_PREFIX));
 
         if (dropdownHeight && dropdownHeight !== 'small' && DROPDOWN_HEIGHTS.includes(dropdownHeight)) {
             classes.push(`${HEIGHT_CLASS_PREFIX}${dropdownHeight}`);

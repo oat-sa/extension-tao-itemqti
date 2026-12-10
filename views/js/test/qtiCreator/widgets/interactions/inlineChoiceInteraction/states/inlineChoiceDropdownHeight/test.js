@@ -33,11 +33,13 @@ define([
     QUnit.module('inlineChoice dropdown height helper');
 
     QUnit.test('parseDropdownHeight defaults to small when class is missing or invalid', function (assert) {
-        assert.expect(3);
+        assert.expect(5);
 
         assert.strictEqual(parseDropdownHeight(), 'small');
         assert.strictEqual(parseDropdownHeight('custom-class'), 'small');
         assert.strictEqual(parseDropdownHeight('qti-dropdown-height-huge'), 'small');
+        assert.strictEqual(parseDropdownHeight('custom-qti-dropdown-height-large'), 'small');
+        assert.strictEqual(parseDropdownHeight('qti-dropdown-height-large-custom'), 'small');
     });
 
     QUnit.test('parseDropdownHeight reads supported height classes', function (assert) {
