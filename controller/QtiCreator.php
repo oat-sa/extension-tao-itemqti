@@ -336,7 +336,7 @@ class QtiCreator extends tao_actions_CommonModule
                     }
 
                     $this->getEventManager()->trigger(new ResourceUpdated($rdfItem));
-                    $this->getUpdatedItemEventDispatcher()->dispatch($item, $rdfItem);
+                    $this->getUpdatedItemEventDispatcher()->dispatch($item, $rdfItem, $returnValue['success'] === true);
                 } catch (QtiModelException $e) {
                     $this->logError($e->getMessage());
                     $returnValue = [
