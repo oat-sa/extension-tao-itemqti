@@ -69,6 +69,7 @@ module.exports = function (grunt) {
                     {},
                     amdConfig.paths,
                     {
+                        tao: `${root}/tao/views/js`,
                         taoItems: `${root}/taoItems/views/js`,
                         taoItemsCss: `${root}/taoItems/views/css`,
                         taoQtiItem: `${root}/taoQtiItem/views/js`,
