@@ -3,9 +3,23 @@ define([
     'taoQtiItem/qtiCreator/widgets/states/factory',
     'taoQtiItem/qtiCreator/widgets/interactions/states/Question',
     'taoQtiItem/qtiCreator/widgets/helpers/formElement',
+    'taoQtiItem/qtiCreator/widgets/interactions/inlineChoiceInteraction/states/inlineChoiceDropdownHeight',
     'tpl!taoQtiItem/qtiCreator/tpl/forms/interactions/inlineChoice',
     'services/features'
-], function ($, stateFactory, Question, formElement, formTpl, features) {
+], function ($, stateFactory, Question, formElement, dropdownHeightHelper, formTpl, features) {
+    const {
+        DROPDOWN_HEIGHTS,
+        parseDropdownHeight,
+        applyDropdownHeightClass
+    } = dropdownHeightHelper;
+
+    const DROPDOWN_HEIGHT_LABELS = {
+        small: 'Small',
+        medium: 'Medium',
+        large: 'Large',
+        'extra-large': 'Extra large'
+    };
+
     var InlineChoiceInteractionStateQuestion = stateFactory.extend(
         Question,
         function () {
@@ -53,21 +67,34 @@ define([
     InlineChoiceInteractionStateQuestion.prototype.initForm = function () {
         var _widget = this.widget,
             $form = _widget.$form,
-            interaction = _widget.element;
+            interaction = _widget.element,
+            interactionClass = interaction.attr('class');
 
-        $form.html(formTpl({
-            shuffle : !!interaction.attr('shuffle'),
-            required : !!interaction.attr('required'),
-            enabledFeatures: {
-                shuffleChoices: features.isVisible('taoQtiItem/creator/interaction/inlineChoice/property/shuffle')
-            }
-        }));
+        $form.html(
+            formTpl({
+                shuffle: !!interaction.attr('shuffle'),
+                required: !!interaction.attr('required'),
+                dropdownHeights: DROPDOWN_HEIGHTS.map(value => ({
+                    value,
+                    label: DROPDOWN_HEIGHT_LABELS[value],
+                    selected: parseDropdownHeight(interactionClass) === value
+                })),
+                enabledFeatures: {
+                    shuffleChoices: features.isVisible(
+                        'taoQtiItem/creator/interaction/inlineChoice/property/shuffle'
+                    )
+                }
+            })
+        );
 
         formElement.initWidget($form);
 
         formElement.setChangeCallbacks($form, interaction, {
             shuffle: formElement.getAttributeChangeCallback(),
-            required: formElement.getAttributeChangeCallback()
+            required: formElement.getAttributeChangeCallback(),
+            dropdownHeight: function (element, attrValue) {
+                applyDropdownHeightClass(element, attrValue);
+            }
         });
     };
 

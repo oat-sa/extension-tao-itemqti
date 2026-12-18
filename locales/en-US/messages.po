@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: TAO 2026.12\n"
-"PO-Revision-Date: 2026-11-26T14:42:42\n"
+"PO-Revision-Date: 2026-12-10T16:52:23\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: en-US\n"
@@ -822,6 +822,9 @@ msgstr ""
 msgid "Exponent"
 msgstr ""
 
+msgid "Extra large"
+msgstr ""
+
 msgid "Export"
 msgstr ""
 
@@ -1192,6 +1195,9 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+msgid "Large"
+msgstr ""
+
 msgid "Large editor"
 msgstr ""
 
@@ -1356,6 +1362,9 @@ msgstr ""
 msgid "Media Interaction"
 msgstr ""
 
+msgid "Medium"
+msgstr ""
+
 msgid "Metadata export requires an instance of core_kernel_classes_Resource to extract metadata"
 msgstr ""
 
@@ -1464,6 +1473,9 @@ msgid "One or more QTI components are not supported by the system. The system re
 msgstr ""
 
 msgid "Only CSS stylesheets can be added to the item."
+msgstr ""
+
+msgid "Option height"
 msgstr ""
 
 msgid "or more"
@@ -1979,6 +1991,9 @@ msgstr ""
 msgid "Set the score for this response"
 msgstr ""
 
+msgid "Sets how tall each choice appears in the dropdown."
+msgstr ""
+
 msgid "Shape position"
 msgstr ""
 
@@ -2001,6 +2016,9 @@ msgid "Sinus"
 msgstr ""
 
 msgid "Size and position"
+msgstr ""
+
+msgid "Small"
 msgstr ""
 
 msgid "Slider"

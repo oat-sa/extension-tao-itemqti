@@ -22,3 +22,13 @@
 {{__ "Define whether a choice must be selected by the candidate in order to form a valid response to the interaction."}}
     </span>
 </div>
+<div class="panel">
+    <label for="dropdownHeight" class="has-icon">{{__ "Option height"}}</label>
+    <span class="icon-help tooltipstered" data-tooltip="~ .tooltip-content:first" data-tooltip-theme="info"></span>
+    <span class="tooltip-content">{{__ "Sets how tall each choice appears in the dropdown."}}</span>
+    <select id="dropdownHeight" name="dropdownHeight" class="select2" data-has-search="false">
+        {{#each dropdownHeights}}
+        <option value="{{value}}" {{#if selected}}selected="selected"{{/if}}>{{__ label}}</option>
+        {{/each}}
+    </select>
+</div>
