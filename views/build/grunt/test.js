@@ -5,8 +5,9 @@ module.exports = function(grunt) {
     var testUrl     = 'http://127.0.0.1:' + grunt.option('testPort');
     var root        = grunt.option('root');
 
-    var testRunners = root + '/taoQtiItem/views/js/test/**/test.html';
-    var testFiles = root + '/taoQtiItem/views/js/test/**/test.js';
+    var testPaths = root + '/taoQtiItem/{views/js/test,tests/js}/**';
+    var testRunners = testPaths + '/test.html';
+    var testFiles = testPaths + '/test.js';
 
     //extract unit tests
     var extractTests = function extractTests(){
