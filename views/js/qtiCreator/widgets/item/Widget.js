@@ -140,7 +140,7 @@ define([
                 .replace(/&lcub;/g, '{');
 
             //@todo : remove this hotfix : prevent unsupported custom interaction to be saved
-            if (hasUnsupportedInteraction(xml)) {
+            if (hasUnsupportedInteraction(this.element, xml)) {
                 return reject(
                     new Error(__('The item cannot be saved because it contains an unsupported custom interaction.'))
                 );
@@ -160,7 +160,12 @@ define([
                         rejectError(data);
                     }
                 })
-                .fail(rejectError);
+                .fail(response => {
+                    if (response.responseJSON?.error) {
+                        return rejectError({ type: 'Error', message: response.responseJSON.error });
+                    }
+                    rejectError(response);
+                });
         });
     };
 
@@ -410,9 +415,11 @@ define([
         }
     };
 
-    function hasUnsupportedInteraction(xml) {
-        const $qti = $(xml);
-        return $qti.find('div.qti-interaction.qti-customInteraction[data-serial]').length > 0;
+    function hasUnsupportedInteraction(item, xml) {
+        return (
+            Object.values(item.getComposingElements()).some(element => element.data('unsupportedCustomInteraction')) ||
+            $(xml).find('div.qti-interaction.qti-customInteraction[data-serial]').length > 0
+        );
     }
 
     return ItemWidget;

@@ -19,7 +19,8 @@ define([
     'lodash',
     'tpl!taoQtiItem/qtiXmlRenderer/tpl/interactions/portableCustomInteraction/main',
     'tpl!taoQtiItem/qtiXmlRenderer/tpl/interactions/portableCustomInteraction/oat',
-    'tpl!taoQtiItem/qtiXmlRenderer/tpl/interactions/portableCustomInteraction/ims'
+    'tpl!taoQtiItem/qtiXmlRenderer/tpl/interactions/portableCustomInteraction/ims',
+    'taoQtiItem/qtiXmlRenderer/helper/portableElementTpl'
 ], function(_, tpl, oatTpl, imsTpl){
     'use strict';
 
