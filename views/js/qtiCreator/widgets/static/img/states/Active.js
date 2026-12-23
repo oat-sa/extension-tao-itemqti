@@ -25,5 +25,5 @@ define([
     'ui/image/ImgStateActive',
 ], function (stateFactory, ActiveState, formTpl, formElement, inlineHelper, ImgStateActive) {
     'use strict';
-    return ImgStateActive(stateFactory, ActiveState, formTpl, formElement, inlineHelper);
+    return ImgStateActive(stateFactory, ActiveState, inlineHelper.withManualImageAltText(formTpl), formElement, inlineHelper);
 });

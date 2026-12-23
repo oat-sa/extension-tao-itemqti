@@ -174,14 +174,12 @@ define([
             $form.find('[data-alt-text]').each(function () {
                 const $input = $(this);
                 const $feedback = $input.siblings('.alt-text-feedback');
-                const $pickerAlt = $input.siblings('[data-image-picker-alt]');
                 const updateCounter = function () {
                     if ($input.data('altTextComposing')) {
                         return;
                     }
                     const value = altText.truncate($input.val(), $input);
                     $input.val(value);
-                    $pickerAlt.val(value);
                     const length = Array.from(value).length;
                     if (length < altText.maxLength) {
                         $input.removeData('altTextTruncatedFrom');
@@ -199,11 +197,6 @@ define([
                         $input.removeData('altTextComposing');
                         $input.trigger('input');
                     });
-                // shortcut: the shared picker only selects input[name=alt]; remove the proxy when it supports textareas.
-                $pickerAlt.off('.altText').on('change.altText', function (event) {
-                    event.stopPropagation();
-                    $input.val(this.value).trigger('change');
-                });
                 updateCounter();
             });
         },

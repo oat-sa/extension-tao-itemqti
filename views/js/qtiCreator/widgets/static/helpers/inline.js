@@ -16,7 +16,8 @@
  * Copyright (c) 2014-2022 (original work) Open Assessment Technologies SA ;
  *
  */
-define(['lodash', 'taoQtiItem/qtiCreator/helper/dummyElement', 'ui/validator/validators'], function (
+define(['jquery', 'lodash', 'taoQtiItem/qtiCreator/helper/dummyElement', 'ui/validator/validators'], function (
+    $,
     _,
     dummyElement,
     validators
@@ -29,6 +30,18 @@ define(['lodash', 'taoQtiItem/qtiCreator/helper/dummyElement', 'ui/validator/val
 
     //only valid for a state
     const inlineHelper = {
+        withManualImageAltText: function (template) {
+            return function (data) {
+                const $content = $(template(data));
+                // Register before the shared picker. Missing alt skips both the filename fallback and the model write.
+                $content.find('[data-role="upload-trigger"]').on('select.resourcemgr', function (event, files) {
+                    if (files && files.length) {
+                        delete files[0].alt;
+                    }
+                });
+                return $content;
+            };
+        },
         checkFileExists: function (widget, element, fileSrcAttrName, baseUrl) {
             validators.validators.fileExists.validate(
                 element.attr(fileSrcAttrName),

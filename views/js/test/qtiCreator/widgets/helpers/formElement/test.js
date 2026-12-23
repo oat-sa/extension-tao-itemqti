@@ -24,8 +24,9 @@ define([
     'tpl!taoQtiItem/qtiCreator/tpl/forms/static/figure',
     'taoQtiItem/qtiCreator/model/Img',
     'taoQtiItem/qtiCreator/model/Figure',
-    'ui/image/ImgStateActive/initHelper'
-], function ($, formElement, Element, imgFormTpl, figureFormTpl, Img, Figure, imageInitHelper) {
+    'taoQtiItem/qtiCreator/widgets/static/img/states/Active',
+    'taoQtiItem/qtiCreator/widgets/static/figure/states/Active'
+], function ($, formElement, Element, imgFormTpl, figureFormTpl, Img, Figure, ImgActive, FigureActive) {
     'use strict';
 
     const elementFactory = function (interactionType) {
@@ -76,7 +77,7 @@ define([
             assert.notOk($feedback.hasClass('limit-reached'), 'Warning clears below the threshold');
             assert.ok($feedback.find('[data-role="alt-text-limit"]').prop('hidden'), 'Message clears below the threshold');
             $input.val('x'.repeat(200)).trigger('change');
-            assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '200', 'Resource-picker changes update the counter');
+            assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '200', 'Committed edits update the counter');
             assert.ok($feedback.hasClass('limit-reached'), 'Warning appears at the threshold');
             $input.val('').trigger('input');
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '0', 'Clearing resets the counter');
@@ -109,7 +110,7 @@ define([
         $form.remove();
     });
 
-    QUnit.test('typing, picker metadata and IME keep image alternative text and model consistent', function (assert) {
+    QUnit.test('typing and IME keep image alternative text and model consistent', function (assert) {
         const image = new Img('bounded_image_input', { src: 'image.png', alt: '' });
         const $form = $('<div>').html(imgFormTpl({ alt: '' }));
         const $input = $form.find('textarea[name=alt]');
@@ -117,13 +118,10 @@ define([
         formElement.setChangeCallbacks($form, image, { alt: formElement.getAttributeChangeCallback(true) });
         $input.val('🌍'.repeat(201)).trigger('input');
         assert.strictEqual(image.attr('alt'), '🌍'.repeat(200), 'Paste updates the model without waiting for blur');
-        image.attr('alt', 'é'.repeat(5000));
-        $input.val(image.attr('alt')).trigger('change');
-        assert.strictEqual(image.attr('alt'), 'é'.repeat(200), 'Picker-style model and field assignment is reconciled');
         assert.notOk($form.find('[data-role="alt-text-limit"]').prop('hidden'), 'Limit warning is visible after truncation');
         $input.trigger('compositionstart').val(`${'x'.repeat(199)}🌍🌍`).trigger('input').trigger('keyup');
         assert.strictEqual($input.val(), `${'x'.repeat(199)}🌍🌍`, 'Composition is not interrupted');
-        assert.strictEqual(image.attr('alt'), 'é'.repeat(200), 'Partial composition is not saved into the model');
+        assert.strictEqual(image.attr('alt'), '🌍'.repeat(200), 'Partial composition is not saved into the model');
         $input.trigger('compositionend');
         assert.strictEqual(image.attr('alt'), `${'x'.repeat(199)}🌍`, 'Completed composition is bounded safely');
         assert.strictEqual($input.val(), image.attr('alt'));
@@ -132,66 +130,57 @@ define([
         $form.remove();
     });
 
-    [imgFormTpl, figureFormTpl].forEach(function (template, index) {
-        QUnit.test(`${index ? 'Figure' : 'Image'} picker metadata is bounded in the textarea and model`, function (assert) {
-            const image = new Img(`picker_image_${index}`, { src: 'original.png', alt: '' });
+    [ImgActive, FigureActive].forEach(function (State, index) {
+        QUnit.test(`${index ? 'Figure' : 'Image'} picker leaves alt text to the author`, function (assert) {
             const figure = index ? new Figure('picker_figure', {}) : null;
+            const image = new Img(`picker_image_${index}`, {});
             if (figure) {
                 figure.setElement(image);
+                figure.addCaption('Caption');
             }
-            const $form = $('<div>').html(template({ src: 'original.png', alt: '', figcaption: 'Caption' }));
-            const $input = $form.find('textarea[name=alt]');
+            const $form = $('<div>');
+            const $container = $('<div>');
+            const state = new State({
+                $form,
+                $container,
+                $original: $(figure ? '<figure><img><figcaption>Caption</figcaption></figure>' : '<img>').appendTo($container),
+                element: figure || image,
+                options: { mediaManager: {} },
+                getAssetManager: () => ({ resolve: value => value })
+            });
             const imageUrl = new URL('/taoQtiItem/views/img/qtiIconsPng/icon-image.png', window.location.href).href;
             const replacementUrl = new URL('/taoQtiItem/views/img/qtiIconsPng/icon-media.png', window.location.href).href;
             const originalResourceMgr = $.fn.resourcemgr;
-            const originalModal = $.fn.modal;
-            let picker;
             $.fn.resourcemgr = function (options) {
-                picker = options;
-                return this;
-            };
-            $.fn.modal = function () {
-                return this;
+                return this.off('select.resourcemgr.test').on('select.resourcemgr.test', options.select);
             };
             try {
-                imageInitHelper.initUpload({
-                    $form,
-                    $original: figure ? $('<figure><img></figure>') : $('<img>'),
-                    element: figure || image,
-                    options: { mediaManager: {} },
-                    getAssetManager: () => ({ resolve: value => value })
-                });
-                formElement.initWidget($form);
-                formElement.setChangeCallbacks($form, figure || image, {
-                    alt: function (element, value) {
-                        image.attr('alt', value);
-                    }
-                });
-                $form.find('[data-role=upload-trigger]').trigger('click');
-                picker.select(null, [{ file: imageUrl, alt: '🌍'.repeat(201) }]);
-                assert.strictEqual($input.val(), '🌍'.repeat(200), 'Actual picker updates the visible textarea');
-                assert.strictEqual(image.attr('alt'), $input.val(), 'Model is clamped immediately');
-                assert.strictEqual($form.find('[data-role=alt-text-count]').text(), '200');
-                assert.notOk($form.find('[data-role=alt-text-limit]').prop('hidden'), 'Limit warning is visible');
+                state.initForm();
+                const $input = $form.find('textarea[name=alt]');
+                const $picker = $form.find('[data-role=upload-trigger]');
+                $picker.trigger('select.resourcemgr', [[{ file: imageUrl, alt: '' }]]);
+                assert.strictEqual(image.attr('src'), imageUrl, 'The automatic picker sets the image source');
+                assert.strictEqual($input.val(), '', 'The filename does not fill the textarea');
+                assert.strictEqual(image.attr('alt'), '', 'The filename is not saved as alt text');
 
-                $input.val('Author description').trigger('input');
-                picker.select(null, [{ file: replacementUrl, alt: 'é'.repeat(201) }]);
-                const $confirmation = $form.find('.change-alt-modal-feedback');
-                assert.ok($confirmation.find('.alt-text').text().includes('Author description'),
-                    'The picker asks before replacing the current description');
-                $confirmation.find('.cancel').trigger('click');
-                assert.strictEqual(image.attr('alt'), 'Author description', 'Cancelling preserves the current description');
-                picker.select(null, [{ file: replacementUrl, alt: 'é'.repeat(201) }]);
-                $confirmation.find('.save').trigger('click');
-                assert.strictEqual($input.val(), 'é'.repeat(200), 'Confirmed metadata is truncated in the textarea');
-                assert.strictEqual(image.attr('alt'), $input.val(), 'Confirmed metadata stays in sync with the model');
+                $picker.trigger('click').trigger('select.resourcemgr', [[{ file: replacementUrl, alt: 'Asset metadata' }]]);
+                assert.strictEqual(image.attr('src'), replacementUrl, 'Replacement sets the new image source');
+                assert.strictEqual($input.val(), '', 'Asset metadata does not fill the textarea');
+                assert.strictEqual(image.attr('alt'), '', 'Asset metadata is not saved as alt text');
+
+                const authorText = 'Author description\nSecond line';
+                $input.val(authorText).trigger('input');
+                assert.strictEqual(image.attr('alt'), authorText, 'Only the author’s input updates the model');
+                $picker.trigger('click').trigger('select.resourcemgr', [[{ file: imageUrl, alt: 'New asset metadata' }]]);
+                assert.strictEqual($input.val(), authorText, 'Replacing the image preserves the textarea');
+                assert.strictEqual(image.attr('alt'), authorText, 'Replacing the image preserves the saved value');
                 if (figure) {
                     assert.strictEqual($form.find('[name=figcaption]').val(), 'Caption', 'Caption stays independent');
                 }
             } finally {
                 $.fn.resourcemgr = originalResourceMgr;
-                $.fn.modal = originalModal;
                 $form.remove();
+                $container.remove();
             }
         });
     });
