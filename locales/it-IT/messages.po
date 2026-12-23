@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: it\n"
@@ -1467,6 +1467,9 @@ msgstr "una coppia di associazioni"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr ""
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Solo i fogli di stile CSS possono essere aggiunti all'elemento."
+
 msgid "or more"
 msgstr "o più"
 
@@ -2139,6 +2142,9 @@ msgstr ""
 msgid "The file path to the shared stimulus."
 msgstr "Il percorso del file allo stimolo comune."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Il file «%s» non può essere usato come foglio di stile: non è CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr ""
 
@@ -2271,6 +2277,12 @@ msgstr "Il numero minimo di scelte che il candidato deve selezionare per formare
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Il numero minimo di scelte che questa scelta deve associare per formare una risposta valida."
 
+msgid "The name cannot be empty."
+msgstr "Il nome non può essere vuoto."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Il nome non può contenere una barra: la cartella non fa parte del nome."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr ""
 
@@ -2306,6 +2318,12 @@ msgstr "L'altezza della forma in pixel. Questo valore può essere messo in scala
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "La larghezza della forma in pixel. Questo valore può essere messo in scala quando la dimensione dell'immagine di sfondo è adattata al suo contenitore ."
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "Il foglio di stile non può essere rinominato in questo momento: il suo utilizzo non può essere verificato. Nulla è stato cambiato, riprova."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Il foglio di stile non può essere rinominato, per favore riprova."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "L'obiettivo deve essere un'istanza di DOMDocument"
@@ -2367,8 +2385,20 @@ msgstr ""
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr ""
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Questo foglio di stile non può essere eliminato in questo momento: il suo utilizzo non può essere verificato. Nulla è stato eliminato, per favore riprova."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Questo foglio di stile non è stato trovato sul server. si consiglia di eliminare questo riferimento "
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Questo foglio di stile è memorizzato nella Libreria multimediale. Rimuovendolo dall'elemento rimuove solo l'associazione, il file rimane nella libreria. L'elemento verrà salvato automaticamente dopo la rimozione, continuare?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Questo foglio di stile è usato in %s elementi. Rimuoverlo da quegli elementi prima di eliminarlo."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Questo foglio di stile è usato negli elementi %s . Rinominarlo cambia il nome ovunque sia usato. Continuare?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr ""
@@ -2438,6 +2468,9 @@ msgstr "Ripristina"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr ""
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Non Ordinato"

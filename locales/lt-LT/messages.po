@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: lt\n"
@@ -1468,6 +1468,9 @@ msgstr "vieną asocijuotą porą "
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Vienas ar daugiau QTI komponentų nėra palaikomas sistemos. Sistema gražino šią klaidą: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr ""
+
 msgid "or more"
 msgstr ""
 
@@ -2140,6 +2143,9 @@ msgstr "Failo kelias iki objekto."
 msgid "The file path to the shared stimulus."
 msgstr "Failo kelias iki bendrinamo stimulo."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr ""
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr ""
 
@@ -2272,6 +2278,12 @@ msgstr "Minimalus kiekis pasirinkimų, kuriuos kandidatas privalo pasirinkti, ka
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Minimalus kiekis pasirinkimų, kurie privalo būti susieti, kad suformuoti teisingą atsakymą."
 
+msgid "The name cannot be empty."
+msgstr ""
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr ""
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr ""
 
@@ -2307,6 +2319,12 @@ msgstr "Formos aukštis pikseliais. Ši reikšmė gali būti keičiama, kai fono
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "Formos plotis pikseliais. Ši reikšmė gali būti keičiama, kai fono paveikslėlio dydis prisitaiko prie savo konteinerio"
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr ""
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr ""
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "Tikslas privalo būti DOMDocument instancija"
@@ -2368,8 +2386,20 @@ msgstr "Šis laukas yra privalomas"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr ""
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr ""
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Stiliaus šablonas nerastas serveryje. Jums galite ištrinti šį šaltinį"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr ""
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr ""
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr ""
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr ""
@@ -2439,6 +2469,9 @@ msgstr "anuliuoti"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "Nežinomas $key registruoti MetadataService instanciją"
+
+msgid "Unnamed stylesheet"
+msgstr ""
 
 msgid "Unordered"
 msgstr ""

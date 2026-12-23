@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: sk\n"
@@ -1468,6 +1468,9 @@ msgstr "jedna dvojica asociácií"
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Systém nepodporuje jeden alebo viac komponentov QTI. Systém vrátil nasledujúcu chybu: %s\n"
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "K položke je možné pridať iba štýly CSS."
+
 msgid "or more"
 msgstr "alebo viac"
 
@@ -2140,6 +2143,9 @@ msgstr "Cesta k súboru s objektom."
 msgid "The file path to the shared stimulus."
 msgstr "Cesta k súboru so zdieľaným stimulom."
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Súbor „%s“ nemožno použiť ako štýlový hárok: nie je to CSS."
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "Špecifikátor formátu, ktorý sa má použiť pri prevode číselných hodnôt na reťazce. Podrobnosti nájdete v QTI pravidlách formátovania čísel."
 
@@ -2272,6 +2278,12 @@ msgstr "Minimálny počet možností, ktoré musí účastník testu vybrať, ab
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Minimálny počet možností, s ktorými musí byť táto možnosť spojená, aby vznikla platná odpoveď."
 
+msgid "The name cannot be empty."
+msgstr "Názov nemôže byť prázdny."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Názov nemôže obsahovať lomítko: priečinok nie je súčasťou názvu."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "Číselná sústava, ktorá sa má použiť pri konverzii celočíselných premenných na reťazce s kódom typu konverzie i."
 
@@ -2307,6 +2319,12 @@ msgstr "Výška tvaru v pixeloch. Táto hodnota sa môže zmeniť, ak sa veľkos
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "Šírka tvaru v pixeloch. Táto hodnota sa môže zmeniť, ak sa veľkosť obrázku na pozadí prispôsobí veľkosti svojho kontajnera."
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "Štýlový hárok momentálne nie je možné premenovať: jeho použitie nie je možné overiť. Nič sa nezmenilo, skúste to znova."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Štýlový hárok sa nepodarilo premenovať, skúste to znova."
 
 msgid "The target must be an instance of DOMDocument"
 msgstr "Cieľ musí byť inštanciou DOMDocument."
@@ -2368,8 +2386,20 @@ msgstr "Toto je povinné"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Touto voľbou sa celý prehrávač zvuku zobrazí alebo skryje. Účastníci testu nebudú môcť prehrávať, pozastaviť ani meniť hlasitosť."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Tento šablónu so štýlmi momentálne nie je možné odstrániť: jej použitie nie je možné overiť. Nič nebolo odstránené, skúste to znova."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Táto šablóna štýlov sa na serveri nenašla. Možno budete chcieť tento odkaz odstrániť."
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Tento šablóna so štýlmi je uložená v knižnici médií. Jeho odstránením z položky sa odstráni iba priradenie, súbor zostane v knižnici. Položka sa po odstránení automaticky uloží, chcete pokračovať?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Tento štýlový hárok sa používa v %s položkách. Pred odstránením ho z týchto položiek odstráňte."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Tento štýlový hárok sa používa v %s položkách. Jeho premenovaním sa zmení názov všade, kde sa použije. Pokračovať?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Táto hodnota nespĺňa pokyny pre hodnotenie charakteristík. Nebude kompatibilná s manuálnym hodnotením PET."
@@ -2439,6 +2469,9 @@ msgstr "vrátiť späť"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "Neznámy $key na registráciu inštancie MetadataService"
+
+msgid "Unnamed stylesheet"
+msgstr "Nepomenovaný štýlový hárok"
 
 msgid "Unordered"
 msgstr "Neusporiadané"
