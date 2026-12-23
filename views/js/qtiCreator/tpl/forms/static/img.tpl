@@ -10,6 +10,7 @@
     <label for="{{serial}}-alt">{{__ 'Alt Text'}}</label>
     <span class="icon-help tooltipstered" data-tooltip="~ .tooltip-content:first" data-tooltip-theme="info"></span>
     <div class="tooltip-content">{{__ 'The text to be displayed if the image is not available.'}}</div>
+    <input type="hidden" name="alt" data-image-picker-alt value="{{alt}}">
     {{> altText }}
 </div>
 

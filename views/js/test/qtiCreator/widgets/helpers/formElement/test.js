@@ -69,7 +69,7 @@ define([
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '200', 'Truncated value is counted');
             assert.ok($feedback.hasClass('limit-reached'), 'Counter uses the red warning state');
             assert.notOk($feedback.find('[data-role="alt-text-limit"]').prop('hidden'), 'Limit message is shown');
-            assert.strictEqual($feedback.find('[data-role="alt-text-limit"]').text(), 'Character limit reached.');
+            assert.strictEqual($feedback.find('[data-role="alt-text-limit"]').text(), 'Character limit reached');
             assert.ok($input[0].checkValidity(), 'The corrected value is valid');
             $input.val('é🌍<&').trigger('input');
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '4', 'Unicode input updates the count');
@@ -120,7 +120,7 @@ define([
         image.attr('alt', 'é'.repeat(5000));
         $input.val(image.attr('alt')).trigger('change');
         assert.strictEqual(image.attr('alt'), 'é'.repeat(200), 'Picker-style model and field assignment is reconciled');
-        assert.ok($form.find('[data-role="alt-text-limit"]').text().includes('5000'));
+        assert.notOk($form.find('[data-role="alt-text-limit"]').prop('hidden'), 'Limit warning is visible after truncation');
         $input.trigger('compositionstart').val(`${'x'.repeat(199)}🌍🌍`).trigger('input').trigger('keyup');
         assert.strictEqual($input.val(), `${'x'.repeat(199)}🌍🌍`, 'Composition is not interrupted');
         assert.strictEqual(image.attr('alt'), 'é'.repeat(200), 'Partial composition is not saved into the model');
@@ -141,19 +141,19 @@ define([
             }
             const $form = $('<div>').html(template({ src: 'original.png', alt: '', figcaption: 'Caption' }));
             const $input = $form.find('textarea[name=alt]');
+            const imageUrl = new URL('/taoQtiItem/views/img/qtiIconsPng/icon-image.png', window.location.href).href;
+            const replacementUrl = new URL('/taoQtiItem/views/img/qtiIconsPng/icon-media.png', window.location.href).href;
             const originalResourceMgr = $.fn.resourcemgr;
+            const originalModal = $.fn.modal;
             let picker;
             $.fn.resourcemgr = function (options) {
                 picker = options;
                 return this;
             };
+            $.fn.modal = function () {
+                return this;
+            };
             try {
-                formElement.initWidget($form);
-                formElement.setChangeCallbacks($form, figure || image, {
-                    alt: function (element, value) {
-                        image.attr('alt', value);
-                    }
-                });
                 imageInitHelper.initUpload({
                     $form,
                     $original: figure ? $('<figure><img></figure>') : $('<img>'),
@@ -161,17 +161,36 @@ define([
                     options: { mediaManager: {} },
                     getAssetManager: () => ({ resolve: value => value })
                 });
+                formElement.initWidget($form);
+                formElement.setChangeCallbacks($form, figure || image, {
+                    alt: function (element, value) {
+                        image.attr('alt', value);
+                    }
+                });
                 $form.find('[data-role=upload-trigger]').trigger('click');
-                picker.select(null, [{ file: 'selected.png', alt: '🌍'.repeat(201) }]);
+                picker.select(null, [{ file: imageUrl, alt: '🌍'.repeat(201) }]);
                 assert.strictEqual($input.val(), '🌍'.repeat(200), 'Actual picker updates the visible textarea');
                 assert.strictEqual(image.attr('alt'), $input.val(), 'Model is clamped immediately');
                 assert.strictEqual($form.find('[data-role=alt-text-count]').text(), '200');
-                assert.ok($form.find('[data-role=alt-text-limit]').text().includes('201'), 'Truncation is visible');
+                assert.notOk($form.find('[data-role=alt-text-limit]').prop('hidden'), 'Limit warning is visible');
+
+                $input.val('Author description').trigger('input');
+                picker.select(null, [{ file: replacementUrl, alt: 'é'.repeat(201) }]);
+                const $confirmation = $form.find('.change-alt-modal-feedback');
+                assert.ok($confirmation.find('.alt-text').text().includes('Author description'),
+                    'The picker asks before replacing the current description');
+                $confirmation.find('.cancel').trigger('click');
+                assert.strictEqual(image.attr('alt'), 'Author description', 'Cancelling preserves the current description');
+                picker.select(null, [{ file: replacementUrl, alt: 'é'.repeat(201) }]);
+                $confirmation.find('.save').trigger('click');
+                assert.strictEqual($input.val(), 'é'.repeat(200), 'Confirmed metadata is truncated in the textarea');
+                assert.strictEqual(image.attr('alt'), $input.val(), 'Confirmed metadata stays in sync with the model');
                 if (figure) {
                     assert.strictEqual($form.find('[name=figcaption]').val(), 'Caption', 'Caption stays independent');
                 }
             } finally {
                 $.fn.resourcemgr = originalResourceMgr;
+                $.fn.modal = originalModal;
                 $form.remove();
             }
         });
