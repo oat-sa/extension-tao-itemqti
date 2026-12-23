@@ -1,46 +1,15 @@
-.item-editor-item .widget-box.widget-read-only-pci,
-.item-editor-item .hoverable .widget-box.widget-blockInteraction.widget-read-only-pci.edit-sleep.hover {
-    border: 1px solid var(--feedback-warning-border-color, #db0000);
-    border-radius: var(--radius-large, 8px);
-    background: var(--color-bg-default, #fff);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-    padding: 0;
-}
-
+/* Keep the standard interaction toolbar in flow for a widget that stays asleep. */
 .item-editor-item .hoverable .widget-box.widget-read-only-pci.edit-sleep::after {
     content: none;
 }
 
 .item-editor-item .widget-box.widget-read-only-pci > .tlb-wrapper {
     position: static;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 10px;
-    color: var(--color-text-default, #121212);
-    background: var(--feedback-warning-background, #ffebeb);
-    border-bottom: 1px solid var(--feedback-warning-border-color, #db0000);
-    box-shadow: none;
-    text-shadow: none;
+    display: flow-root;
 }
 
 .item-editor-item .widget-box.widget-read-only-pci .tlb-title {
     overflow-wrap: anywhere;
-}
-
-.item-editor-item .widget-box.widget-read-only-pci .tlb::before {
-    content: none;
-}
-
-.item-editor-item .widget-box.widget-read-only-pci .tlb-button [class^='icon-'] {
-    text-shadow: none;
-}
-
-.item-editor-item .widget-box.widget-read-only-pci .tlb-button:focus-visible {
-    outline: 2px solid var(--feedback-warning-color, #a80000);
-    outline-offset: 2px;
 }
 
 .item-editor-item .widget-box.widget-read-only-pci > .qti-interaction {
