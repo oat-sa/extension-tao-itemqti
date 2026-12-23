@@ -436,7 +436,7 @@ define([
         });
     });
 
-    QUnit.test('clearing an absent description leaves the dirty snapshot unchanged', function (assert) {
+    QUnit.test('assigning an unchanged description leaves the model unchanged', function (assert) {
         const object = new QtiObject('empty_description_noop', { data: 'video.mp4', type: 'video/mp4' });
         const before = JSON.stringify(object.toArray());
         let changes = 0;
@@ -445,10 +445,18 @@ define([
                 changes++;
             }
         });
-        object.description('');
-        assert.strictEqual(JSON.stringify(object.toArray()), before, 'Empty field keyup cannot create an unsaved edit');
-        assert.strictEqual(changes, 0, 'No change event is emitted');
-        $(document).off('.noopReview');
+        try {
+            object.description('');
+            assert.strictEqual(JSON.stringify(object.toArray()), before, 'Empty field keyup cannot create an unsaved edit');
+
+            object._alt = '<span class="tao-multimedia-video-description">Description <em>&amp; detail</em></span>';
+            const existing = JSON.stringify(object.toArray());
+            object.description('Description & detail');
+            assert.strictEqual(JSON.stringify(object.toArray()), existing, 'Unchanged text preserves the exact fallback XML');
+            assert.strictEqual(changes, 0, 'No change event is emitted');
+        } finally {
+            $(document).off('.noopReview');
+        }
     });
 
     QUnit.test('Item namespaces and namespaced fallback survive description editing', function (assert) {

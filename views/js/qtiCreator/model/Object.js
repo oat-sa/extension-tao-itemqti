@@ -27,10 +27,11 @@ define([
             let description = Array.from(fallback.children).find(function (child) {
                 return child.localName === 'span' && child.classList.contains('tao-multimedia-video-description');
             });
+            const existingText = description ? description.textContent : '';
             if (typeof value === 'undefined') {
-                return description ? description.textContent : '';
+                return existingText;
             }
-            if (!value && !description) {
+            if (value === existingText || (!value && !description)) {
                 return this;
             }
             if (value) {
