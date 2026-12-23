@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-27 13:17\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: fa\n"
@@ -1467,6 +1467,9 @@ msgstr ""
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr ""
 
+msgid "Only CSS stylesheets can be added to the item."
+msgstr ""
+
 msgid "or more"
 msgstr ""
 
@@ -2139,6 +2142,9 @@ msgstr ""
 msgid "The file path to the shared stimulus."
 msgstr ""
 
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr ""
+
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr ""
 
@@ -2271,6 +2277,12 @@ msgstr ""
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr ""
 
+msgid "The name cannot be empty."
+msgstr ""
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr ""
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr ""
 
@@ -2305,6 +2317,12 @@ msgid "The shape height in pixels. This value may be scaled when the background 
 msgstr ""
 
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
+msgstr ""
+
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr ""
+
+msgid "The stylesheet could not be renamed, please try again."
 msgstr ""
 
 msgid "The target must be an instance of DOMDocument"
@@ -2367,7 +2385,19 @@ msgstr ""
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr ""
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr ""
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
+msgstr ""
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr ""
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr ""
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
 msgstr ""
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
@@ -2437,6 +2467,9 @@ msgid "undo"
 msgstr ""
 
 msgid "Unknown $key to register MetadataService instance"
+msgstr ""
+
+msgid "Unnamed stylesheet"
 msgstr ""
 
 msgid "Unordered"
