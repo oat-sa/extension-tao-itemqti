@@ -174,7 +174,7 @@ define([
             $form.find('[data-alt-text]').each(function () {
                 const $input = $(this);
                 const $feedback = $input.siblings('.alt-text-feedback');
-                const updateCounter = function () {
+                const updateCounter = function (event) {
                     if ($input.data('altTextComposing')) {
                         return;
                     }
@@ -184,11 +184,14 @@ define([
                     if (length < altText.maxLength) {
                         $input.removeData('altTextTruncatedFrom');
                     }
+                    const edited = event && (event.type === 'input' || event.type === 'change');
+                    const showLimitWarning = length >= altText.maxLength &&
+                        Boolean(edited || $input.data('altTextTruncatedFrom'));
                     $feedback.find('[data-role="alt-text-count"]').text(length);
-                    $feedback.toggleClass('limit-reached', length >= altText.maxLength);
+                    $feedback.toggleClass('limit-reached', showLimitWarning);
                     $feedback.find('[data-role="alt-text-limit"]')
                         .text(__('Character limit reached'))
-                        .prop('hidden', length < altText.maxLength);
+                        .prop('hidden', !showLimitWarning);
                 };
                 $input.off('.altText')
                     .on('input.altText change.altText alttextupdate.altText', updateCounter)
