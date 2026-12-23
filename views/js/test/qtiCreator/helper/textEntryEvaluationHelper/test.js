@@ -15,7 +15,11 @@
  *
  * Copyright (c) 2026 (original work) Open Assessment Technologies SA ;
  */
-define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (evaluationHelper) {
+define([
+    'taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper',
+    'taoQtiItem/qtiItem/core/Element',
+    'taoQtiItem/qtiCreator/model/interactions/TextEntryInteraction'
+], function (evaluationHelper, Element, TextEntryInteraction) {
     'use strict';
 
     QUnit.module('textEntryEvaluationHelper');
@@ -61,7 +65,7 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
             }
         };
         const entriesBySerial = textEntries.reduce(function (acc, textEntry, index) {
-            const serial = String(index + 1);
+            const serial = textEntry.serial || String(index + 1);
 
             textEntry.serial = serial;
             acc[serial] = textEntry;
@@ -348,6 +352,256 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         assert.strictEqual(originalFirst.attr('data-allow-lexical-fields-on-scoring'), undefined);
         assert.strictEqual(originalFirst.attr('data-umfi-managed-outcomes'), undefined);
         assert.strictEqual(originalFirst.attr('data-umfi-rp-managed'), undefined);
+    });
+
+    QUnit.test('hands feature data to the next text entry before removing the primary', assert => {
+        const primaryEntry = new TextEntryInteraction('test_text_entry_primary', {
+            responseIdentifier: 'RESPONSE'
+        });
+        const primarySerial = primaryEntry.getSerial();
+        const nextEntry = createTextEntry(null);
+        const item = createItem([primaryEntry, nextEntry]);
+        const removedResponses = [];
+        const responseDeclaration = {
+            attr: function (name) {
+                return name === 'identifier' ? 'RESPONSE' : null;
+            }
+        };
+        const featureData = {
+            'data-item-type': 'umfi-open',
+            'data-umfi-values': '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]',
+            'data-case-sensitive': 'true',
+            'data-allow-lexical-fields-on-scoring': 'true',
+            'data-umfi-managed-outcomes': '["GROUP_1_FOUND"]',
+            'data-umfi-rp-managed': 'true',
+            'data-scoring-model': '{"2":1}',
+            'data-scoring-model-rp-managed': 'true'
+        };
+
+        item.metaData = { widget: { options: { perInteractionRp: false } } };
+        item.getResponseDeclaration = identifier => {
+            return identifier === 'RESPONSE' ? responseDeclaration : null;
+        };
+        item.find = () => null;
+        item.deleteResponseDeclaration = response => removedResponses.push(response);
+        Object.keys(featureData).forEach(name => primaryEntry.attr(name, featureData[name]));
+
+        primaryEntry.beforeRemove();
+
+        Object.keys(featureData).forEach(name => {
+            assert.strictEqual(nextEntry.attr(name), featureData[name], `${name} moves to next primary`);
+        });
+        assert.strictEqual(typeof primaryEntry.attr('responseIdentifier'), 'undefined');
+        assert.deepEqual(removedResponses, [responseDeclaration], 'inherited response cleanup still runs');
+        Element.unsetElement(primarySerial);
+    });
+
+    QUnit.test('keeps feature data when deleting a container with the primary text entry', assert => {
+        const primaryEntry = createTextEntry(null, 'primary');
+        const secondEntry = createTextEntry(null, 'second');
+        const survivingEntry = createTextEntry(null, 'survivor');
+        const containerData = { deleting: true };
+        const removedContainer = {
+            serial: 'removed_container',
+            elements: { primary: primaryEntry, second: secondEntry },
+            bdy: '{{primary}}{{second}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            },
+            data: function (name, value) {
+                if (arguments.length > 1) {
+                    containerData[name] = value;
+                    return this;
+                }
+
+                return containerData[name];
+            }
+        };
+        const itemBody = {
+            elements: { removed_container: removedContainer, survivor: survivingEntry },
+            bdy: '{{removed_container}}{{survivor}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+        const featureData = {
+            'data-item-type': 'umfi-open',
+            'data-umfi-values': '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]',
+            'data-case-sensitive': 'true',
+            'data-allow-lexical-fields-on-scoring': 'true',
+            'data-scoring-model': '{"2":1}'
+        };
+
+        primaryEntry.getRootElement = function () {
+            return item;
+        };
+        secondEntry.getRootElement = function () {
+            return item;
+        };
+        survivingEntry.getRootElement = function () {
+            return item;
+        };
+        Object.keys(featureData).forEach(name => survivingEntry.attr(name, featureData[name]));
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+        primaryEntry.parent = function () {
+            return removedContainer;
+        };
+        secondEntry.parent = function () {
+            return removedContainer;
+        };
+        removedContainer.data('deleting', false);
+
+        // Container.beforeRemove calls child hooks after the deleting state exits.
+        evaluationHelper.migrateFeatureDataAttributesBeforeRemoval(primaryEntry);
+        evaluationHelper.migrateFeatureDataAttributesBeforeRemoval(secondEntry);
+
+        Object.keys(featureData).forEach(name => {
+            assert.strictEqual(
+                survivingEntry.attr(name),
+                featureData[name],
+                `${name} moves outside the removed container`
+            );
+        });
+    });
+
+    QUnit.test('moves feature data from a removed non-primary text entry to the surviving primary', assert => {
+        const primaryEntry = createTextEntry(null, 'primary');
+        const removedEntry = createTextEntry(null, 'removed');
+        const removedContainer = {
+            elements: { removed: removedEntry },
+            bdy: '{{removed}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const itemBody = {
+            elements: { primary: primaryEntry, removed_container: removedContainer },
+            bdy: '{{primary}}{{removed_container}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+        const featureData = {
+            'data-item-type': 'umfi-open',
+            'data-umfi-values': '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]',
+            'data-case-sensitive': 'true',
+            'data-scoring-model': '{"2":1}'
+        };
+
+        primaryEntry.getRootElement = function () {
+            return item;
+        };
+        removedEntry.getRootElement = function () {
+            return item;
+        };
+        Object.keys(featureData).forEach(name => removedEntry.attr(name, featureData[name]));
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+
+        Object.keys(featureData).forEach(name => {
+            assert.strictEqual(primaryEntry.attr(name), featureData[name], `${name} moves to the surviving primary`);
+            assert.strictEqual(removedEntry.attr(name), void 0, `${name} is removed with its old entry`);
+        });
+    });
+
+    QUnit.test('includes prompt text entries when transferring data before container removal', assert => {
+        const promptEntry = createTextEntry(null, 'prompt_entry');
+        const survivingEntry = createTextEntry(null, 'survivor');
+        const prompt = {
+            elements: { prompt_entry: promptEntry },
+            bdy: '{{prompt_entry}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const removedContainer = {
+            elements: {},
+            bdy: '',
+            prompt,
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const itemBody = {
+            elements: { removed_container: removedContainer, survivor: survivingEntry },
+            bdy: '{{removed_container}}{{survivor}}',
+            body: function () {
+                return this.bdy;
+            },
+            getElements: function () {
+                return this.elements;
+            }
+        };
+        const item = {
+            getBody: function () {
+                return itemBody;
+            },
+            getComposingElements: function () {
+                return itemBody.elements;
+            },
+            getElements: function () {
+                return itemBody.elements;
+            }
+        };
+
+        promptEntry.getRootElement = function () {
+            return item;
+        };
+        survivingEntry.getRootElement = function () {
+            return item;
+        };
+        promptEntry.attr('data-item-type', 'umfi-closed');
+        promptEntry.attr('data-umfi-values', '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple"]}]');
+
+        evaluationHelper.migrateFeatureDataAttributesBeforeContainerRemoval(item, removedContainer);
+
+        assert.strictEqual(survivingEntry.attr('data-item-type'), 'umfi-closed');
+        assert.strictEqual(
+            survivingEntry.attr('data-umfi-values'),
+            promptEntry.attr('data-umfi-values'),
+            'lexicon data moves from the removed prompt entry'
+        );
     });
 
     QUnit.test('migrates feature data-* across nested text _container after insert-before', assert => {
@@ -729,9 +983,9 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         evaluationHelper.persistEvaluationConfig(firstEntry, {
             evaluateAsUmfi: true,
             lexicalGroups: [
-                { identifier: 'GROUP_3', canonical: 'test3', synonyms: ['test3', 'variant3'] },
+                { identifier: 'GROUP_1', canonical: 'test1', synonyms: ['test1', 'variant1'] },
                 { identifier: 'GROUP_2', canonical: 'test2', synonyms: ['test2', 'variant2'] },
-                { identifier: 'GROUP_1', canonical: 'test1', synonyms: ['test1', 'variant1'] }
+                { identifier: 'GROUP_3', canonical: 'test3', synonyms: ['test3', 'variant3'] }
             ]
         });
 
@@ -765,8 +1019,8 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         evaluationHelper.persistEvaluationConfig(entries[0], {
             evaluateAsUmfi: true,
             lexicalGroups: [
-                { identifier: 'GROUP_2', canonical: '222', synonyms: ['222'] },
-                { identifier: 'GROUP_1', canonical: '111', synonyms: ['111'] }
+                { identifier: 'GROUP_1', canonical: '111', synonyms: ['111'] },
+                { identifier: 'GROUP_2', canonical: '222', synonyms: ['222'] }
             ]
         });
 
@@ -832,10 +1086,9 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
 
         evaluationHelper.persistEvaluationConfig(firstEntry, {
             evaluateAsUmfi: true,
-            // Newest group first (same order as data-umfi-values after authoring).
             lexicalGroups: [
-                { identifier: 'GROUP_2', canonical: 'test22', synonyms: ['test22'] },
-                { identifier: 'GROUP_1', canonical: 'test11', synonyms: ['test11'] }
+                { identifier: 'GROUP_1', canonical: 'test11', synonyms: ['test11'] },
+                { identifier: 'GROUP_2', canonical: 'test22', synonyms: ['test22'] }
             ]
         });
 
@@ -858,9 +1111,9 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         evaluationHelper.persistEvaluationConfig(firstEntry, {
             evaluateAsUmfi: true,
             lexicalGroups: [
-                { identifier: 'GROUP_3', canonical: 'test33', synonyms: ['test33'] },
+                { identifier: 'GROUP_1', canonical: 'test11', synonyms: ['test11'] },
                 { identifier: 'GROUP_2', canonical: 'test22', synonyms: ['test22'] },
-                { identifier: 'GROUP_1', canonical: 'test11', synonyms: ['test11'] }
+                { identifier: 'GROUP_3', canonical: 'test33', synonyms: ['test33'] }
             ]
         });
 
@@ -949,6 +1202,72 @@ define(['taoQtiItem/qtiCreator/helper/textEntryEvaluationHelper'], function (eva
         assert.strictEqual(
             textEntry.attr('data-umfi-values'),
             '[{"group":"GROUP_1_FOUND","canonical":"apple","variants":["apple","apples"]}]'
+        );
+    });
+
+    QUnit.test('ensurePersistedBeforeSave removes declarations without a current interaction', assert => {
+        const firstEntry = createTextEntry(null);
+        const secondEntry = createTextEntry(null);
+        const item = createItem([firstEntry, secondEntry]);
+        const activeOtherInteraction = {
+            attr: function (name) {
+                return name === 'responseIdentifier' ? 'CHOICE_RESPONSE' : null;
+            }
+        };
+        const responseIdentifiers = [
+            'RESPONSE',
+            'RESPONSE_1',
+            'RESPONSE_2',
+            'RESPONSE_3',
+            'RESPONSE_4',
+            'RESPONSE_5',
+            'RESPONSE_6',
+            'CHOICE_RESPONSE'
+        ];
+        const responses = {};
+        const removedIdentifiers = [];
+
+        firstEntry.attr('responseIdentifier', 'RESPONSE_2');
+        secondEntry.attr('responseIdentifier', 'RESPONSE_3');
+        responseIdentifiers.forEach((identifier, index) => {
+            responses[`response_${index}`] = {
+                attributes: { identifier },
+                attr: function (name) {
+                    return this.attributes[name];
+                }
+            };
+        });
+        item.getInteractions = function () {
+            return [firstEntry, secondEntry, activeOtherInteraction];
+        };
+        item.responseProcessing.processingType = 'custom';
+        item.responseProcessing.xml =
+            '<responseProcessing><variable identifier="RESPONSE_4"/>' +
+            '<variableRef identifier="RESPONSE_5"/>' +
+            '<!-- <variable identifier="RESPONSE_6"/> --></responseProcessing>';
+        item.getResponses = function () {
+            return responses;
+        };
+        item.deleteResponseDeclaration = function (response) {
+            const serial = Object.keys(responses).find(key => responses[key] === response);
+
+            delete responses[serial];
+            removedIdentifiers.push(response.attr('identifier'));
+        };
+
+        evaluationHelper.ensurePersistedBeforeSave(item);
+
+        assert.deepEqual(
+            removedIdentifiers.sort(),
+            ['RESPONSE', 'RESPONSE_1', 'RESPONSE_6'],
+            'only unused response declarations are removed'
+        );
+        assert.deepEqual(
+            Object.keys(responses)
+                .map(serial => responses[serial].attr('identifier'))
+                .sort(),
+            ['CHOICE_RESPONSE', 'RESPONSE_2', 'RESPONSE_3', 'RESPONSE_4', 'RESPONSE_5'],
+            'declarations referenced by interactions or custom RP remain'
         );
     });
 

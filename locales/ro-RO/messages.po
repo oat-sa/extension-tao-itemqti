@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-13 08:50\n"
+"PO-Revision-Date: 2026-12-08 12:36\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ro\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Poedit-Basepath: ../../\n"
-"X-Poedit-KeywordsList: __\n"
+"X-Poedit-KeywordsList: __,__p:1,2\n"
 "X-Poedit-SearchPath-0: .\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
 "X-Crowdin-Project: tao-open-source\n"
@@ -149,6 +149,9 @@ msgstr "Adăugați alte păreri"
 msgid "Add file(s)"
 msgstr "Adaugă fișier(e)"
 
+msgid "Add image gap"
+msgstr "Adaugă decalaj de imagine"
+
 msgid "Add level"
 msgstr "Adaugă nivel"
 
@@ -166,6 +169,9 @@ msgstr "Adaugă un rând nou"
 
 msgid "Add Style Sheet"
 msgstr "Adaugă foaie de stil"
+
+msgid "Add text gap"
+msgstr "Adăugați un decalaj de text"
 
 msgid "Add variant"
 msgstr "Adaugă variantă"
@@ -776,6 +782,12 @@ msgstr "Introduceți un tip MIM selectat"
 msgid "Enter choices…"
 msgstr "Introduceți opțiunile…"
 
+msgid "Enter label text"
+msgstr "Introduceți textul etichetei"
+
+msgid "Enter text"
+msgstr "Introduceți textul"
+
 msgid "Enter tooltip content"
 msgstr "Introduceți conținutul vârfului de instrumente"
 
@@ -1018,6 +1030,9 @@ msgstr "Legendă imagine"
 
 msgid "Image caption not enabled when position is set to inline"
 msgstr "Legenda imaginii nu este activată când poziţia este setată pe linie"
+
+msgid "Image choice"
+msgstr "Alegerea imaginii"
 
 msgid "Import"
 msgstr "Importă"
@@ -1396,6 +1411,9 @@ msgstr "negativ"
 msgid "New item"
 msgstr "Element nou"
 
+msgid "New label"
+msgstr "Etichetă nouă"
+
 msgid "No"
 msgstr "Nr"
 
@@ -1449,6 +1467,9 @@ msgstr "o pereche de asociații"
 
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Una sau mai multe componente QTI nu sunt suportate de sistem. Sistemul a returnat următoarea eroare: %s\n"
+
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "La articol pot fi adăugate doar foi de stil CSS."
 
 msgid "or more"
 msgstr "sau mai multe"
@@ -2086,6 +2107,9 @@ msgstr "Clasa CSS pentru bloc text"
 msgid "Text Block Properties"
 msgstr "Proprietăți bloc text"
 
+msgid "Text choice"
+msgstr "Alegerea textului"
+
 msgid "Text color"
 msgstr "Culoare text"
 
@@ -2118,6 +2142,9 @@ msgstr "Calea fişierului către obiect."
 
 msgid "The file path to the shared stimulus."
 msgstr "Calea fișierului către stimulentul comun."
+
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Fișierul „%s” nu poate fi folosit ca o foaie de stil: nu este CSS."
 
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "Specificatorul formatului de conversie folosit la conversia valorilor numerice în șiruri. Vezi QTI Number Formatting Rules pentru detalii."
@@ -2251,6 +2278,12 @@ msgstr "Numărul minim de opțiuni pe care candidatul trebuie să le aleagă pen
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Numărul minim de alegeri pe care această alegere trebuie să le aibă pentru a forma un răspuns valabil."
 
+msgid "The name cannot be empty."
+msgstr "Numele nu poate fi gol."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Numele nu poate conține un slash: folderul nu face parte din nume."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "Baza numerelor de folosit la conversia variabilelor întregi în șiruri cu codul de i conversie."
 
@@ -2287,8 +2320,17 @@ msgstr "Înălțimea formei în pixeli. Această valoare poate fi scalată atunc
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "Lățimea formei în pixeli. Această valoare poate fi scalată atunci când dimensiunea imaginii de fundal este adaptată la container"
 
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "Foaia de stil nu poate fi redenumită acum: utilizarea ei nu poate fi verificată. Nimic nu a fost schimbat, încercați din nou."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "Foaia de stil nu a putut fi redenumită, încercați din nou."
+
 msgid "The target must be an instance of DOMDocument"
 msgstr "Obiectivul trebuie să fie un exemplu de DOMDocument"
+
+msgid "The text displayed on this draggable gap choice."
+msgstr "Textul afișat pe această alegere fără încărcătură."
 
 msgid "The text to be displayed below the image."
 msgstr "Textul care va fi afișat sub imagine."
@@ -2344,8 +2386,20 @@ msgstr "Acest lucru este necesar"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Aceasta afișează sau ascunde din vizualizare întregul audio player. Testarea captatorilor nu va putea să joace, să întrerupă sau să modifice nivelul volumului."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Această stylesheet nu poate fi șters acum: utilizarea sa nu poate fi verificată. Nimic nu a fost șters, încercați din nou."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Această stylesheet nu a fost găsit pe server. Poate doriți să ștergeți această referință"
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Această foaie de stil este stocată în Biblioteca Media. Scoaterea acesteia din element elimină doar asocierea, fișierul rămâne în bibliotecă. Articolul va fi salvat automat după ștergere, continuați?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Această stylesheet este folosit în %s element(e). Eliminați-o din acele elemente înainte de a o șterge."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Această stylesheet este folosit în %s element(e). Redenumiți numele peste tot unde este folosit. Continuați?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Această valoare nu urmează ghidurile de notare. Nu va fi compatibilă cu valorile manuale TAO"
@@ -2415,6 +2469,9 @@ msgstr "anulare"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "$key necunoscut pentru a înregistra instanța MetadataService"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Neordonat"

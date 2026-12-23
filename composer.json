@@ -64,12 +64,15 @@
         "ext-simplexml": "*",
         "naneau/semver": "~0.0.7",
         "oat-sa/extension-tao-backoffice": ">=7.1.0",
-        "oat-sa/extension-tao-item": ">=13.6.0",
+        "oat-sa/extension-tao-item": ">=13.10.0",
         "oat-sa/extension-tao-test": ">=16.5.0",
         "oat-sa/generis": ">=17.0.0",
         "oat-sa/lib-tao-qti": "^7.8.1",
         "oat-sa/oatbox-extension-installer": "~1.1||dev-master",
         "oat-sa/tao-core": ">=56.15.3"
+    },
+    "require-dev": {
+        "guzzlehttp/psr7": "^2.0 || ^3.0"
     },
     "autoload": {
         "psr-4": {

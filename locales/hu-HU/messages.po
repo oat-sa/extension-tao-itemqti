@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-13 08:50\n"
+"PO-Revision-Date: 2026-12-08 12:37\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: hu\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Poedit-Basepath: ../../\n"
-"X-Poedit-KeywordsList: __\n"
+"X-Poedit-KeywordsList: __,__p:1,2\n"
 "X-Poedit-SearchPath-0: .\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Crowdin-Project: tao-open-source\n"
@@ -149,6 +149,9 @@ msgstr "Egyéb visszajelzés hozzáadása"
 msgid "Add file(s)"
 msgstr "Fájl(ok) hozzáadása"
 
+msgid "Add image gap"
+msgstr "Képköz hozzáadása"
+
 msgid "Add level"
 msgstr "Szint hozzáadása"
 
@@ -166,6 +169,9 @@ msgstr "Új sor hozzáadása"
 
 msgid "Add Style Sheet"
 msgstr "Stíluslap hozzáadása"
+
+msgid "Add text gap"
+msgstr "Szövegköz hozzáadása"
 
 msgid "Add variant"
 msgstr "Változat hozzáadása"
@@ -776,6 +782,12 @@ msgstr "Adjon meg egy kiválasztott MIME-típust"
 msgid "Enter choices…"
 msgstr "Választási lehetőségek megadása…"
 
+msgid "Enter label text"
+msgstr "Írja be a címke szövegét"
+
+msgid "Enter text"
+msgstr "Írjon be szöveget"
+
 msgid "Enter tooltip content"
 msgstr "Eszközleírás tartalmának megadása"
 
@@ -1018,6 +1030,9 @@ msgstr "Képfelirat"
 
 msgid "Image caption not enabled when position is set to inline"
 msgstr "A képfelirat nem engedélyezett, ha a pozíció beágyazottra van állítva."
+
+msgid "Image choice"
+msgstr "Képválasztás"
 
 msgid "Import"
 msgstr "Importálás"
@@ -1396,6 +1411,9 @@ msgstr "negatív"
 msgid "New item"
 msgstr "Új elem"
 
+msgid "New label"
+msgstr "Új címke"
+
 msgid "No"
 msgstr "Nem"
 
@@ -1449,6 +1467,9 @@ msgstr "egy asszociációs pár"
 
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Egy vagy több QTI komponenst a rendszer nem támogat. A rendszer a következő hibát adta vissza: %s\n"
+
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Csak CSS stíluslapok adhatók hozzá az elemhez."
 
 msgid "or more"
 msgstr "vagy több"
@@ -2086,6 +2107,9 @@ msgstr "Szövegblokk CSS osztály"
 msgid "Text Block Properties"
 msgstr "Szövegblokk tulajdonságai"
 
+msgid "Text choice"
+msgstr "Szövegválasztás"
+
 msgid "Text color"
 msgstr "Szöveg színe"
 
@@ -2118,6 +2142,9 @@ msgstr "Az objektum fájljának elérési útja."
 
 msgid "The file path to the shared stimulus."
 msgstr "A megosztott stimulus fájljának elérési útja."
+
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "A „%s” fájl nem használható stíluslapként: nem CSS."
 
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "A numerikus értékek karakterláncokká konvertálásakor használandó formátumkonverziós specifikátor. Részletekért lásd a QTI számformázási szabályokat."
@@ -2251,6 +2278,12 @@ msgstr "A válaszlehetőségek minimális száma, amelyet a jelöltnek ki kell v
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "A minimálisan szükséges számú választási lehetőség ahhoz, hogy érvényes választ kapjunk."
 
+msgid "The name cannot be empty."
+msgstr "A név nem lehet üres."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "A név nem tartalmazhat perjelet: a mappa nem része a névnek."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "Az egész változók karakterláncokká konvertálásakor használandó számbázis az i konverziós típusú kóddal."
 
@@ -2287,8 +2320,17 @@ msgstr "Az alakzat magassága pixelben. Ez az érték méretezhető, ha a hátt�
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "Az alakzat szélessége pixelben. Ez az érték méretezhető, ha a háttérkép méretét a tárolóhoz igazítják."
 
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "A stíluslap jelenleg nem nevezhető át: a használata nem ellenőrizhető. Semmi sem változott, kérjük, próbálja újra."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "A stíluslap átnevezése sikertelen, kérjük, próbáld újra."
+
 msgid "The target must be an instance of DOMDocument"
 msgstr "A célnak a DOMDocument egy példányának kell lennie."
+
+msgid "The text displayed on this draggable gap choice."
+msgstr "A húzható résválasztáson megjelenített szöveg."
 
 msgid "The text to be displayed below the image."
 msgstr "A kép alatt megjelenítendő szöveg."
@@ -2344,8 +2386,20 @@ msgstr "Ez kötelező"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Ez megjeleníti vagy elrejti a teljes audiolejátszót. A vizsgázók nem tudják lejátszani, szüneteltetni vagy módosítani a hangerőt."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Ez a stíluslap jelenleg nem törölhető: a használata nem ellenőrizhető. Semmi sem törölve, kérjük, próbálja újra."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Ez a stíluslap nem található a szerveren. Érdemes lehet törölni ezt a hivatkozást."
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Ez a stíluslap a Médiatárban található. Az elemből való eltávolítása csak a társítást távolítja el, a fájl a könyvtárban marad. Az elem automatikusan mentésre kerül az eltávolítás után, folytatja?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Ez a stíluslap %s elemben használatos. Törlés előtt távolítsd el az elemek közül."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Ez a stíluslap %s elemben használatos. Az átnevezés mindenhol megváltoztatja a nevet, ahol használják. Folytatja?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Ez az érték nem követi a tulajdonságok pontozására vonatkozó irányelveket. Nem lesz kompatibilis a TAO manuális pontozással."
@@ -2415,6 +2469,9 @@ msgstr "visszavonás"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "Ismeretlen $key a MetadataService példány regisztrálásához"
+
+msgid "Unnamed stylesheet"
+msgstr "Névtelen stíluslap"
 
 msgid "Unordered"
 msgstr "Rendezetlen"

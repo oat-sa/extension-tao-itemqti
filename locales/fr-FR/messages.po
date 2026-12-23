@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-11-13 08:50\n"
+"PO-Revision-Date: 2026-12-08 12:36\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: fr\n"
@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "X-Poedit-Basepath: ../../\n"
-"X-Poedit-KeywordsList: __\n"
+"X-Poedit-KeywordsList: __,__p:1,2\n"
 "X-Poedit-SearchPath-0: .\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Crowdin-Project: tao-open-source\n"
@@ -149,6 +149,9 @@ msgstr "Ajoute l'autre retour"
 msgid "Add file(s)"
 msgstr "Ajouter un ou des fichier(s)"
 
+msgid "Add image gap"
+msgstr "Ajouter un espace image"
+
 msgid "Add level"
 msgstr "Ajouter un niveau"
 
@@ -166,6 +169,9 @@ msgstr "Ajouter une nouvelle ligne"
 
 msgid "Add Style Sheet"
 msgstr "Ajouter une feuille de style"
+
+msgid "Add text gap"
+msgstr "Ajouter un espace de texte"
 
 msgid "Add variant"
 msgstr "Ajouter une variante"
@@ -776,6 +782,12 @@ msgstr "Entrez un type MIME"
 msgid "Enter choices…"
 msgstr "Entrer les choix..."
 
+msgid "Enter label text"
+msgstr "Entrez le texte de l'étiquette"
+
+msgid "Enter text"
+msgstr "Entrez le texte"
+
 msgid "Enter tooltip content"
 msgstr "Entrer le contenu de l'info-bulle"
 
@@ -1018,6 +1030,9 @@ msgstr "Légende de l'image"
 
 msgid "Image caption not enabled when position is set to inline"
 msgstr "Légende de l'image non activée lorsque la position est définie en ligne"
+
+msgid "Image choice"
+msgstr "Choix de l'image"
 
 msgid "Import"
 msgstr "Importation"
@@ -1396,6 +1411,9 @@ msgstr "négatif"
 msgid "New item"
 msgstr "Nouvel item"
 
+msgid "New label"
+msgstr "Nouveau libellé"
+
 msgid "No"
 msgstr "Non"
 
@@ -1449,6 +1467,9 @@ msgstr "une paire à associer"
 
 msgid "One or more QTI components are not supported by the system. The system returned the following error: %s\n"
 msgstr "Un ou plusieurs composants QTI ne sont pas supportés par le système. Le système renvoie l'erreur suivante : %s\n"
+
+msgid "Only CSS stylesheets can be added to the item."
+msgstr "Seules les feuilles de style CSS peuvent être ajoutées à l'élément."
 
 msgid "or more"
 msgstr "ou plus"
@@ -2086,6 +2107,9 @@ msgstr "Classe CSS du bloc de texte"
 msgid "Text Block Properties"
 msgstr "Propriétés du bloc de texte"
 
+msgid "Text choice"
+msgstr "Choix du texte"
+
 msgid "Text color"
 msgstr "Couleur du texte"
 
@@ -2118,6 +2142,9 @@ msgstr "Le chemin fichier de l'objet"
 
 msgid "The file path to the shared stimulus."
 msgstr "Le chemin du fichier vers le stimulus partagé."
+
+msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
+msgstr "Le fichier “%s” ne peut pas être utilisé comme une feuille de style : ce n'est pas CSS."
 
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "Le déterminant de conversion de format à utiliser lors de la conversion de valeurs numériques en chaînes de caractères. Voir les Règles QTI de Formatage des Nombres pour plus de détails."
@@ -2251,6 +2278,12 @@ msgstr "Le nombre minimal d'associations que le candidat doit sélectionner pour
 msgid "The minimum number of choices this choice must be associated with to form a valid response."
 msgstr "Le nombre minimal de choix auquel ce choix doit être associé pour former une réponse valide."
 
+msgid "The name cannot be empty."
+msgstr "Le nom ne peut pas être vide."
+
+msgid "The name cannot contain a slash: the folder is not part of the name."
+msgstr "Le nom ne peut pas contenir de slash : le dossier ne fait pas partie du nom."
+
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "La base numérique à utiliser lors de la conversion de variables de nombre entier en chaînes de caractères avec le code de type de conversion i."
 
@@ -2287,8 +2320,17 @@ msgstr "La hauteur de la forme en pixels. Cette valeur peut être redimensionné
 msgid "The shape width in pixels. This value may be scaled when the background image size is adapted to it's container"
 msgstr "La largeur de la forme en pixels. Cette valeur peut être redimensionnée quand la taille de l'image de fond est adaptée à son conteneur."
 
+msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
+msgstr "La feuille de style ne peut pas être renommée pour le moment: son utilisation ne peut pas être vérifiée. Rien n'a été changé, veuillez réessayer."
+
+msgid "The stylesheet could not be renamed, please try again."
+msgstr "La feuille de style n'a pas pu être renommée, veuillez réessayer."
+
 msgid "The target must be an instance of DOMDocument"
 msgstr "La cible doit être une instance de DOMDocument."
+
+msgid "The text displayed on this draggable gap choice."
+msgstr "Le texte affiché sur ce choix d'écarts glissables."
 
 msgid "The text to be displayed below the image."
 msgstr "Le texte à afficher sous l'image."
@@ -2344,8 +2386,20 @@ msgstr "Ceci est requis"
 msgid "This shows or hides the entire audio player from view. Test takers will not be able to play, pause, or change the volume level."
 msgstr "Ceci affiche ou masque le lecteur audio entier de la vue. Les participants de test ne seront pas en mesure de jouer, de mettre en pause ou de modifier le niveau du volume."
 
+msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
+msgstr "Cette feuille de style ne peut pas être supprimée pour le moment: son utilisation ne peut pas être vérifiée. Rien n'a été supprimé, veuillez réessayer."
+
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "Cette feuille de style n'a pas été trouvée sur le serveur. Vous voudrez peut-être supprimer cette référence."
+
+msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
+msgstr "Cette feuille de style est stockée dans la médiathèque. La retirer de l'élément supprime uniquement l'association, le fichier reste dans la bibliothèque. L'article sera automatiquement enregistré après la suppression, continuer?"
+
+msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
+msgstr "Cette feuille de style est utilisée dans les éléments %s (s). Retirez-la de ces éléments avant de les supprimer."
+
+msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
+msgstr "Cette feuille de style est utilisée dans les éléments %s . Renommer le nom partout où il est utilisé. Continuer ?"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "Cette valeur ne respecte pas les règles de marquage des traits. Elle ne sera pas compatible avec le score manuel TAO"
@@ -2415,6 +2469,9 @@ msgstr "défaire"
 
 msgid "Unknown $key to register MetadataService instance"
 msgstr "$key inconnue pour inscrire l'instance MetadataService"
+
+msgid "Unnamed stylesheet"
+msgstr "Unnamed stylesheet"
 
 msgid "Unordered"
 msgstr "Non ordonné"

@@ -59,9 +59,9 @@ class CsvItemTest extends TestCase
 
     /**
      * @dataProvider getMaxScoreProvider
-     * @covers CsvItem::isMatchCorrectResponse
-     * @covers CsvItem::isMapResponse
-     * @covers CsvItem::isNoneResponse
+     * @covers \oat\taoQtiItem\model\import\CsvItem::isMatchCorrectResponse
+     * @covers \oat\taoQtiItem\model\import\CsvItem::isMapResponse
+     * @covers \oat\taoQtiItem\model\import\CsvItem::isNoneResponse
      */
     public function testGetMaxScore(
         array $choices,

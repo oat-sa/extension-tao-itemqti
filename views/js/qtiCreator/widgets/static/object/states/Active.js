@@ -46,7 +46,7 @@ define([
     const _config = {
         renderingThrottle: 1000,
         mediaPlayerMimeType: mediaMimeFilters,
-        fileFilters: mediaMimeFilters
+        fileFilters: `${mediaMimeFilters},application/pdf`
     };
 
     const ObjectStateActive = stateFactory.extend(

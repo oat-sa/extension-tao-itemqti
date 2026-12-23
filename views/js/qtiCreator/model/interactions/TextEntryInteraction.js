@@ -25,6 +25,10 @@ define([
             // Body order is already updated; move UMFI/scoring attrs onto the new first TEI.
             textEntryEvaluationHelper.migrateFeatureDataAttributesToPrimary(this);
         },
+        beforeRemove : function(){
+            textEntryEvaluationHelper.migrateFeatureDataAttributesBeforeRemoval(this);
+            editableInteraction.beforeRemove.call(this);
+        },
         createChoice : function(){
             throw new Error('text entry interaction has no choice');
         }
