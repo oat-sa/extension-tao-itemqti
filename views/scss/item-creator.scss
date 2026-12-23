@@ -26,14 +26,19 @@ $itemCreatorSeparatorSize: 36px;
     }
     .alt-text-feedback {
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        column-gap: 4px;
+        @include font-size(13);
+        overflow-wrap: anywhere;
         color: $textColor;
         &.limit-reached {
             color: $error;
         }
     }
     .alt-text-counter {
-        margin-left: auto;
+        flex-shrink: 0;
+        margin-inline-start: auto;
+        white-space: nowrap;
     }
 }
 

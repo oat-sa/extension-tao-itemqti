@@ -79,6 +79,19 @@ define([
             $input.val('x'.repeat(200)).trigger('change');
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '200', 'Committed edits update the counter');
             assert.ok($feedback.hasClass('limit-reached'), 'Warning appears at the threshold');
+
+            const $reopenedForm = $('<div>').html(template({ alt: $input.val() }));
+            const $reopenedInput = $reopenedForm.find('textarea[name=alt]');
+            const $reopenedFeedback = $reopenedInput.siblings('.alt-text-feedback');
+            const $reopenedWarning = $reopenedFeedback.find('[data-role="alt-text-limit"]');
+            formElement.initWidget($reopenedForm);
+            assert.strictEqual($reopenedFeedback.find('[data-role="alt-text-count"]').text(), '200', 'Reopening shows the saved count');
+            assert.notOk($reopenedFeedback.hasClass('limit-reached'), 'The saved count is not styled as a warning');
+            assert.ok($reopenedWarning.prop('hidden'), 'Reopening does not show the limit warning');
+            $reopenedInput.val(`${$reopenedInput.val()}x`).trigger('input');
+            assert.notOk($reopenedWarning.prop('hidden'), 'Editing at the limit shows the warning again');
+            $reopenedForm.remove();
+
             $input.val('').trigger('input');
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '0', 'Clearing resets the counter');
             assert.notOk($feedback.hasClass('limit-reached'));
