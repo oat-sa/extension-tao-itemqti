@@ -69,7 +69,7 @@ define([
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '200', 'Truncated value is counted');
             assert.ok($feedback.hasClass('limit-reached'), 'Counter uses the red warning state');
             assert.notOk($feedback.find('[data-role="alt-text-limit"]').prop('hidden'), 'Limit message is shown');
-            assert.strictEqual($feedback.find('[data-role="alt-text-limit"]').text(), 'Alternative text was truncated from 212 to 200 characters.');
+            assert.strictEqual($feedback.find('[data-role="alt-text-limit"]').text(), 'Character limit reached.');
             assert.ok($input[0].checkValidity(), 'The corrected value is valid');
             $input.val('é🌍<&').trigger('input');
             assert.strictEqual($feedback.find('[data-role="alt-text-count"]').text(), '4', 'Unicode input updates the count');

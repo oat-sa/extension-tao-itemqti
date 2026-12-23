@@ -183,13 +183,10 @@ define([
                     if (length < altText.maxLength) {
                         $input.removeData('altTextTruncatedFrom');
                     }
-                    const originalLength = $input.data('altTextTruncatedFrom');
                     $feedback.find('[data-role="alt-text-count"]').text(length);
                     $feedback.toggleClass('limit-reached', length >= altText.maxLength);
                     $feedback.find('[data-role="alt-text-limit"]')
-                        .text(originalLength ?
-                            __('Alternative text was truncated from %d to %d characters.', originalLength, altText.maxLength) :
-                            __('Character limit reached'))
+                        .text(__('Character limit reached'))
                         .prop('hidden', length < altText.maxLength);
                 };
                 $input.off('.altText')

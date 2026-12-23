@@ -209,9 +209,6 @@ msgstr ""
 msgid "Alt Text"
 msgstr ""
 
-msgid "Alternative text was truncated from %d to %d characters."
-msgstr ""
-
 msgid "An error occured while exporting an item."
 msgstr ""
 
