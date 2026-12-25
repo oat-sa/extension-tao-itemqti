@@ -1,22 +1,20 @@
 define([
     'jquery',
+    'taoQtiItem/qtiCreator/model/Object',
     'taoQtiItem/qtiCreator/widgets/static/object/states/Active'
-], function ($, ObjectActive) {
+], function ($, QtiObject, ObjectActive) {
     'use strict';
 
     QUnit.test('The inline object picker accepts PDF, audio and video', function (assert) {
         const resourceManager = $.fn.resourcemgr;
         const $fixture = $('#qunit-fixture');
+        const element = new QtiObject('inline_object_picker', {});
+        element.renderer = { resolveUrl: value => value };
         const state = new ObjectActive({
             $form: $('<div>').appendTo($fixture),
             $original: $('<div>').appendTo($fixture),
             options: { mediaManager: {} },
-            element: {
-                attributes: {},
-                attr() { return ''; },
-                hasClass() { return false; },
-                renderer: { resolveUrl() { return ''; } }
-            }
+            element
         });
 
         assert.expect(4);

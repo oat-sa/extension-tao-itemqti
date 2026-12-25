@@ -11,7 +11,7 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ * Foundation, Inc., 31 Milk St # 960789 Boston, MA 02196 USA.
  *
  * Copyright (c) 2015-2022 (original work) Open Assessment Technologies SA;
  *
@@ -25,15 +25,20 @@ define([
     'lodash',
     'i18n',
     'taoQtiItem/qtiItem/core/Element',
+    'taoQtiItem/qtiCreator/helper/altText',
     'util/dom',
     'ui/incrementer',
     'ui/tooltip',
     'ui/selecter',
+    'handlebars',
+    'tpl!taoQtiItem/qtiCreator/tpl/forms/altText',
     'ui/inplacer',
     'ui/groupvalidator',
     'taoQtiItem/qtiCreator/widgets/helpers/validators'
-], function ($, _, __, Element, dom, spinner, tooltip, select2) {
+], function ($, _, __, Element, altText, dom, spinner, tooltip, select2, handlebars, altTextTpl) {
     'use strict';
+
+    handlebars.registerPartial('altText', altTextTpl);
 
     /**
      * Update response declaration
@@ -166,6 +171,37 @@ define([
             spinner($form);
             tooltip.lookup($form);
             select2($form);
+            $form.find('[data-alt-text]').each(function () {
+                const $input = $(this);
+                const $feedback = $input.siblings('.alt-text-feedback');
+                const updateCounter = function (event) {
+                    if ($input.data('altTextComposing')) {
+                        return;
+                    }
+                    const value = altText.truncate($input.val(), $input);
+                    $input.val(value);
+                    const length = Array.from(value).length;
+                    if (length < altText.maxLength) {
+                        $input.removeData('altTextTruncatedFrom');
+                    }
+                    const edited = event && (event.type === 'input' || event.type === 'change');
+                    const showLimitWarning = length >= altText.maxLength &&
+                        Boolean(edited || $input.data('altTextTruncatedFrom'));
+                    $feedback.find('[data-role="alt-text-count"]').text(length);
+                    $feedback.toggleClass('limit-reached', showLimitWarning);
+                    $feedback.find('[data-role="alt-text-limit"]')
+                        .text(__('Character limit reached'))
+                        .prop('hidden', !showLimitWarning);
+                };
+                $input.off('.altText')
+                    .on('input.altText change.altText alttextupdate.altText', updateCounter)
+                    .on('compositionstart.altText', () => $input.data('altTextComposing', true))
+                    .on('compositionend.altText', () => {
+                        $input.removeData('altTextComposing');
+                        $input.trigger('input');
+                    });
+                updateCounter();
+            });
         },
 
         /**
@@ -180,6 +216,9 @@ define([
          */
         setChangeCallbacks: function ($form, element, attributes, options) {
             const applyCallback = function applyCallback(name, value, $elt) {
+                if ($elt.data('altTextComposing')) {
+                    return;
+                }
                 const cb = attributes && attributes[name];
                 if (_.isFunction(cb)) {
                     cb.call($elt[0], element, value, name);
@@ -231,6 +270,21 @@ define([
             });
 
             $form.off('.databinding');
+            $form.find('[data-alt-text]').each(function () {
+                const $input = $(this);
+                const target = altText.getTarget(element);
+                if (target) {
+                    const originalLength = target.data('altTextTruncatedFrom');
+                    if (originalLength) {
+                        $input.data('altTextTruncatedFrom', originalLength).triggerHandler('alttextupdate');
+                    }
+                    if ($input.data('altTextTruncatedFrom')) {
+                        applyCallback($input.attr('name'), $input.val(), $input);
+                    }
+                }
+            });
+            $form.on('input.databinding', 'input[data-alt-text]', callbackSimple);
+            $form.on('change.databinding', 'textarea[data-alt-text]', callbackSimple);
             $form.on(
                 'change.databinding keyup.databinding',
                 ':checkbox, :radio, select, :text:not([data-validate]), :hidden:not([data-validate])',
