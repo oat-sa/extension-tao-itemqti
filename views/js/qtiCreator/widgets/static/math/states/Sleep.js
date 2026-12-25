@@ -2,5 +2,8 @@ define(['taoQtiItem/qtiCreator/widgets/states/factory', 'taoQtiItem/qtiCreator/w
     
     var MathStateSleep = stateFactory.extend(SleepState, function(){}, function(){});
     
+    MathStateSleep.prototype.shouldActivate = function () {
+        return this.widget.$container.parents('[data-html-editable][contenteditable="true"]').length > 0;
+    };
     return MathStateSleep;
 });
