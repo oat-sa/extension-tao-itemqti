@@ -2361,6 +2361,9 @@ msgstr ""
 msgid "Theta"
 msgstr ""
 
+msgid "This custom interaction cannot be edited"
+msgstr ""
+
 msgid "This identifier is already used by another variable."
 msgstr ""
 

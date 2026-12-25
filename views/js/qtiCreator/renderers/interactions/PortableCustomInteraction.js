@@ -24,43 +24,63 @@ define([
     'lodash',
     'taoQtiItem/qtiCommonRenderer/renderers/interactions/PortableCustomInteraction',
     'taoQtiItem/portableElementRegistry/ciRegistry',
-    'taoQtiItem/qtiCreator/helper/commonRenderer'
-], function(_, Renderer, ciRegistry, commonRenderer){
+    'taoQtiItem/qtiCreator/helper/commonRenderer',
+    'taoQtiItem/qtiCreator/widgets/interactions/customInteraction/ReadOnlyWidget'
+], function (_, Renderer, ciRegistry, commonRenderer, ReadOnlyWidget) {
     'use strict';
 
-    //clone the common renderer
-    var CreatorCustomInteraction = _.clone(Renderer);
+    const creatorRenderer = _.clone(Renderer);
+    const portableNamespaces = new Set([
+        'http://www.imsglobal.org/xsd/portableCustomInteraction',
+        'http://www.imsglobal.org/xsd/portableCustomInteraction_v1'
+    ]);
 
-    /**
-     * Override the render method
-     */
-    CreatorCustomInteraction.render = function render(interaction, options){
+    creatorRenderer.getData = function (interaction, data) {
+        const creator = interaction.typeIdentifier && ciRegistry.getCreator(interaction.typeIdentifier)?.module;
+        const portable = Boolean(interaction.typeIdentifier) && portableNamespaces.has(interaction.getNamespace().uri);
+        interaction.data('readOnlyPci', portable && !creator);
+        interaction.data('unsupportedCustomInteraction', !portable && !creator);
 
-        var pciCreator = ciRegistry.getCreator(interaction.typeIdentifier).module;
+        if (!creator) {
+            data.markup = '';
+            return data;
+        }
+        return Renderer.getData.call(this, interaction, data);
+    };
 
+    creatorRenderer.render = function (interaction, options) {
+        if (interaction.data('unsupportedCustomInteraction')) {
+            return;
+        }
+        if (interaction.data('readOnlyPci')) {
+            ReadOnlyWidget.build(interaction, Renderer.getContainer(interaction));
+            return;
+        }
+
+        const creator = ciRegistry.getCreator(interaction.typeIdentifier).module;
         options = options || {};
         options.baseUrl = this.getOption('baseUrl');
         options.mediaManager = this.getOption('mediaManager');
         options.uri = this.getOption('uri');
         options.lang = this.getOption('lang');
 
-        //initial rendering:
         Renderer.render.call(commonRenderer.get(), interaction);
-
-        if(pciCreator){
-            pciCreator.getWidget().build(
+        creator
+            .getWidget()
+            .build(
                 interaction,
                 Renderer.getContainer(interaction),
                 this.getOption('interactionOptionForm'),
                 this.getOption('responseOptionForm'),
                 options
             );
-        }else{
-            //in case the pci has been imported with a runtime only (no creator)
-            //@todo allow deleting it
-        }
-
     };
 
-    return CreatorCustomInteraction;
+    creatorRenderer.destroy = function (interaction) {
+        if (!interaction.data('readOnlyPci') && !interaction.data('unsupportedCustomInteraction')) {
+            return Renderer.destroy.call(this, interaction);
+        }
+    };
+
+    return creatorRenderer;
 });

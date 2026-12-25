@@ -1,0 +1,23 @@
+/* Keep the standard interaction toolbar in flow for a widget that stays asleep. */
+.item-editor-item .hoverable .widget-box.widget-read-only-pci.edit-sleep::after {
+    content: none;
+}
+
+.item-editor-item .widget-box.widget-read-only-pci > .tlb-wrapper {
+    position: static;
+    display: flow-root;
+}
+
+.item-editor-item .widget-box.widget-read-only-pci .tlb-title {
+    overflow-wrap: anywhere;
+}
+
+.item-editor-item .widget-box.widget-read-only-pci > .qti-interaction {
+    margin: 0;
+    padding: 12px 16px;
+}
+
+.item-editor-item .widget-box.widget-read-only-pci .read-only-pci-message {
+    margin: 0;
+    text-align: center;
+}
