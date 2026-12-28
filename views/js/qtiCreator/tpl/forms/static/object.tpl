@@ -8,6 +8,13 @@
     </div>
 </div>
 
+<div class="panel video-alt-text-panel" {{#unless isVideo}}style="display: none;"{{/unless}}>
+    <label for="{{serial}}-alt">{{__ 'Alt Text'}}</label>
+    <span class="icon-help tooltipstered" data-tooltip="~ .tooltip-content:first" data-tooltip-theme="info"></span>
+    <div class="tooltip-content">{{__ 'Briefly describe the visual content.'}}</div>
+    {{> altText }}
+</div>
+
 <div class="panel size-panel">
     <div>
         <label for="width" class="spinner">Width</label>

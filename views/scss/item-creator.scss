@@ -20,6 +20,28 @@ $itemCreatorSeparatorBar: whiten($info, 0.1);
 
 $itemCreatorSeparatorSize: 36px;
 
+.video-alt-text-panel, .alt-text-panel {
+    textarea {
+        resize: vertical;
+    }
+    .alt-text-feedback {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 4px;
+        @include font-size(13);
+        overflow-wrap: anywhere;
+        color: $textColor;
+        &.limit-reached {
+            color: $error;
+        }
+    }
+    .alt-text-counter {
+        flex-shrink: 0;
+        margin-inline-start: auto;
+        white-space: nowrap;
+    }
+}
+
 // @todo this a temporary solution, see taoQtiItem/views/js/qtiCreator/editor/gridEditor/draggable.js, createDraggable()
 span.dragging, img.dragging.ui-draggable-dragging {
     opacity: 0.8 !important;
@@ -1910,4 +1932,3 @@ body, #mediaManager {
 }
 
 @import "inc/solar/creator";
-
