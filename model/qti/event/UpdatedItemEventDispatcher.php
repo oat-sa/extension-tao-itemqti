@@ -41,7 +41,7 @@ class UpdatedItemEventDispatcher extends ConfigurableService
     private const TEXT_READER_ELEMENT_REFERENCES_KEY = 'textReaderElementReferences';
     private const STYLESHEET_ELEMENT_REFERENCES_KEY = 'stylesheetElementReferences';
 
-    public function dispatch(Item $qtiItem, core_kernel_classes_Resource $rdfItem): void
+    public function dispatch(Item $qtiItem, core_kernel_classes_Resource $rdfItem, bool $persistedEdit = false): void
     {
         $extractor = $this->getElementReferencesExtractor();
 
@@ -54,7 +54,7 @@ class UpdatedItemEventDispatcher extends ConfigurableService
         ];
 
         $this->getEventManager()
-            ->trigger(new ItemUpdatedEvent($rdfItem->getUri(), $data));
+            ->trigger(new ItemUpdatedEvent($rdfItem->getUri(), $data, $persistedEdit));
     }
 
     private function getEventManager(): EventManager
