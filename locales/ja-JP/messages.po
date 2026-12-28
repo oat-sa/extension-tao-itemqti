@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:36\n"
+"PO-Revision-Date: 2026-12-28 08:58\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ja\n"
@@ -150,7 +150,7 @@ msgid "Add file(s)"
 msgstr "ファイル追加"
 
 msgid "Add image gap"
-msgstr "画像ギャップを追加"
+msgstr "画像空欄を追加"
 
 msgid "Add level"
 msgstr "レベルを追加"
@@ -171,7 +171,7 @@ msgid "Add Style Sheet"
 msgstr "スタイルシート追加"
 
 msgid "Add text gap"
-msgstr "テキストギャップを追加"
+msgstr "テキスト空欄を追加"
 
 msgid "Add variant"
 msgstr "バリエーションを追加"
@@ -1032,7 +1032,7 @@ msgid "Image caption not enabled when position is set to inline"
 msgstr "位置がインラインに設定されている場合、画像キャプションは有効になりません"
 
 msgid "Image choice"
-msgstr "画像の選択"
+msgstr "画像選択肢"
 
 msgid "Import"
 msgstr "インポート"
@@ -1469,7 +1469,7 @@ msgid "One or more QTI components are not supported by the system. The system re
 msgstr "1つ以上のQTIコンポーネントがシステムでサポートされていません。システムは次のエラーを返しました：%s\n"
 
 msgid "Only CSS stylesheets can be added to the item."
-msgstr "CSS スタイルシートのみが項目に追加できます。"
+msgstr "アイテムに追加できるのはCSSスタイルシートのみです。"
 
 msgid "or more"
 msgstr "またはもっと"
@@ -2108,7 +2108,7 @@ msgid "Text Block Properties"
 msgstr "文字ブロックプロパティ"
 
 msgid "Text choice"
-msgstr "テキストの選択"
+msgstr "テキスト選択肢"
 
 msgid "Text color"
 msgstr "文字色"
@@ -2144,7 +2144,7 @@ msgid "The file path to the shared stimulus."
 msgstr "シェアドスティミュラス・ファイルパス"
 
 msgid "The file “%s” cannot be used as a style sheet: it is not CSS."
-msgstr "ファイル\"%s\"はスタイルシートとして使用できません：CSSではありません。"
+msgstr "ファイル「%s」はCSSではないため、スタイルシートとして使用できません。"
 
 msgid "The format conversion specifier to use when converting numerical values to strings. See QTI Number Formatting Rules for details."
 msgstr "数値を文字列に変換するときに使用する形式変換指定子。詳細については、QTI Number Formatting Rulesを参照してください。"
@@ -2282,7 +2282,7 @@ msgid "The name cannot be empty."
 msgstr "名前は空にできません。"
 
 msgid "The name cannot contain a slash: the folder is not part of the name."
-msgstr "名前にスラッシュを含めることはできません: フォルダは名前の一部ではありません。"
+msgstr "名前にスラッシュ（/）は含められません。フォルダ名は名前に含まれません。"
 
 msgid "The number base to use when converting integer variables to strings with the i conversion type code."
 msgstr "i変換型コードで整数変数を文字列に変換する際に使用する数字の基数です。"
@@ -2321,7 +2321,7 @@ msgid "The shape width in pixels. This value may be scaled when the background i
 msgstr "ピクセル単位の図形の幅。この値は、背景画像のサイズがコンテナに合わせて変更された場合に、スケーリングされることがあります。"
 
 msgid "The stylesheet cannot be renamed right now: its usage cannot be verified. Nothing was changed, please try again."
-msgstr "現在スタイルシートの名前を変更することはできません。使用状況を確認することはできません。何も変更されていません。もう一度やり直してください。"
+msgstr "現在、使用状況を確認できないためスタイルシートの名前を変更できません。変更は行われていません。もう一度お試しください。"
 
 msgid "The stylesheet could not be renamed, please try again."
 msgstr "スタイルシートの名前を変更できませんでした。もう一度やり直してください。"
@@ -2330,7 +2330,7 @@ msgid "The target must be an instance of DOMDocument"
 msgstr "ターゲットはのDOMDocumentのインスタンスである必要があります"
 
 msgid "The text displayed on this draggable gap choice."
-msgstr "このドラッグ可能なギャップの選択肢に表示されるテキスト。"
+msgstr "このドラッグ可能な選択肢に表示されるテキストです。"
 
 msgid "The text to be displayed below the image."
 msgstr "画像の下に表示されるテキスト。"
@@ -2387,19 +2387,19 @@ msgid "This shows or hides the entire audio player from view. Test takers will n
 msgstr "オーディオプレーヤー全体を表示/非表示にします。テスト受験者は音量レベルを再生、一時停止、または変更することはできません。"
 
 msgid "This stylesheet cannot be deleted right now: its usage cannot be verified. Nothing was deleted, please try again."
-msgstr "このスタイルシートは現在削除できません。使用状況を確認できません。削除されたものはありません。もう一度やり直してください。"
+msgstr "現在、使用状況を確認できないためこのスタイルシートを削除できません。削除は行われていません。もう一度お試しください。"
 
 msgid "This stylesheet has not been found on the server. you may want to delete this reference"
 msgstr "このスタイルシートがサーバ上で見つかりません。この参照を削除してください"
 
 msgid "This stylesheet is stored in the Media Library. Removing it from the item only removes the association, the file stays in the library. The item will be automatically saved after the removal, continue?"
-msgstr "このスタイルシートはメディアライブラリに保存されます。アイテムから削除すると関連付けは削除され、ファイルはライブラリに残ります。 削除後、アイテムは自動的に保存されます。続行しますか？"
+msgstr "このスタイルシートはメディアライブラリに保存されています。アイテムから削除しても関連付けが解除されるだけで、ファイルはライブラリに残ります。削除後にアイテムは自動的に保存されます。続行しますか？"
 
 msgid "This stylesheet is used in %s item(s). Remove it from those items before deleting it."
-msgstr "このスタイルシートは %s アイテムで使用されています。削除する前にそれらのアイテムから削除してください。"
+msgstr "このスタイルシートは%s件のアイテムで使用されています。削除する前に、それらのアイテムから削除してください。"
 
 msgid "This stylesheet is used in %s item(s). Renaming it changes the name everywhere it is used. Continue?"
-msgstr "このスタイルシートは、 %s アイテムで使用されます。名前を変更すると、使用されるすべての名前が変更されます。続行しますか？"
+msgstr "このスタイルシートは%s件のアイテムで使用されています。名前を変更すると、使用されているすべての場所で名前が変わります。続行しますか？"
 
 msgid "This value does not follow scoring traits guidelines. It won't be compatible with TAO Manual Scoring"
 msgstr "この値は、スコアリング特性のガイドラインに沿っていません。TAO手動採点（TAO Manual Scoring）との互換性はありません。"
@@ -2471,7 +2471,7 @@ msgid "Unknown $key to register MetadataService instance"
 msgstr "MetadataServiceインスタンスを登録するための不明な$key"
 
 msgid "Unnamed stylesheet"
-msgstr "Unnamed stylesheet"
+msgstr "名称未設定のスタイルシート"
 
 msgid "Unordered"
 msgstr "注文なし"
