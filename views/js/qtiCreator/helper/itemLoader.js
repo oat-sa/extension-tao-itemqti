@@ -18,15 +18,16 @@
 define([
     'jquery',
     'lodash',
-    'taoQtiItem/qtiItem/core/Loader',
+    'taoQtiItem/qtiCreator/model/Loader',
     'taoQtiItem/qtiCreator/model/Item',
     'taoQtiItem/qtiCreator/model/qtiClasses',
     'taoQtiItem/qtiItem/helper/itemScore',
     'core/dataProvider/request',
     'taoQtiItem/qtiCreator/widgets/helpers/qtiIdentifier',
     'taoQtiItem/qtiCreator/helper/languages',
+    'taoQtiItem/qtiCreator/helper/altText',
     'taoQtiItem/qtiCreator/helper/itemIdentifier'
-], function ($, _, Loader, Item, qtiClasses, itemScoreHelper, request, qtiIdentifier, languages, itemIdentifier) {
+], function ($, _, Loader, Item, qtiClasses, itemScoreHelper, request, qtiIdentifier, languages, altText, itemIdentifier) {
     'use strict';
     const decodeHtml = function (str) {
         const map = {
@@ -115,6 +116,12 @@ define([
                                 }
                             }
 
+                            try {
+                                altText.normalize(loadedItem);
+                            } catch (error) {
+                                callback(null, this.getLoadedClasses(), error);
+                                return;
+                            }
                             callback(loadedItem, this.getLoadedClasses());
                         });
                     } else {

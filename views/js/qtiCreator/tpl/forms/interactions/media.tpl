@@ -7,6 +7,15 @@
         </label>
     </div>
 
+    {{#if isVideo}}
+        <div class="panel video-alt-text-panel">
+            <label for="{{serial}}-alt">{{__ 'Alt Text'}}</label>
+            <span class="icon-help tooltipstered" data-tooltip="~ .tooltip-content:first" data-tooltip-theme="info"></span>
+            <div class="tooltip-content">{{__ 'Briefly describe the visual content.'}}</div>
+            {{> altText }}
+        </div>
+    {{/if}}
+
     {{#unless isAudio}}
         <h3 class="media-sizer-panel-label">{{__ 'Size and position'}}</h3>
         <div class="panel media-sizer-panel">

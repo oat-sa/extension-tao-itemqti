@@ -1,16 +1,14 @@
-define(['lodash', 'tpl!taoQtiItem/qtiXmlRenderer/tpl/element'], function(_, tpl){
+define(['lodash'], function(_){
     'use strict';
 
     return {
         qtiClass : 'img',
-        template : tpl,
-        getData : function(item, data) {
-
-            data.attributes = _.mapValues(data.attributes, function (val) {
-                return _.isString(val) ? _.escape(val) : val;
+        template : function(data) {
+            const image = document.implementation.createDocument(null, 'img', null).documentElement;
+            _.forEach(data.attributes, function (value, name) {
+                image.setAttribute(name, value);
             });
-
-            return data;
+            return new XMLSerializer().serializeToString(image);
         }
     };
 });
