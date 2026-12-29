@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:36\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ro\n"
@@ -28,6 +28,12 @@ msgstr " Pentru resurse "
 
 msgid " or "
 msgstr " sau "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "%d texte alternative au fost trunchiate la 200 de caractere și salvate."
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "%d texte alternative au fost trunchiate la 200 de caractere. Salvați elementul pentru a păstra aceste modificări."
 
 msgid "%d characters allowed"
 msgstr "%d caractere permise"
@@ -338,6 +344,9 @@ msgstr "Culoare chenar"
 msgid "Bottom"
 msgstr "Jos"
 
+msgid "Briefly describe the visual content."
+msgstr "Descrie pe scurt conținutul vizual."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Navigați pe computer și selectați fișierul corespunzător."
 
@@ -382,6 +391,9 @@ msgstr "Centru"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "Schimbă lățimea elementului. Implicit elementul are o lățime de 100% și se adaptează la dimensiunea oricărui ecran. Lățimea maximă este implicit 1024px - aceasta se va schimba și atunci când setați o particularizare."
+
+msgid "Character limit reached"
+msgstr "S-a atins limita de caractere"
 
 msgid "chars"
 msgstr "caractere"
