@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:36\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: es\n"
@@ -28,6 +28,12 @@ msgstr " Para Recurso "
 
 msgid " or "
 msgstr " o "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "%d texto(s) alternativos fueron truncados a 200 caracteres y guardados."
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "%d texto(s) alternativos fueron truncados a 200 caracteres. Guarda el elemento para mantener estos cambios."
 
 msgid "%d characters allowed"
 msgstr "%d caracteres permitidos"
@@ -338,6 +344,9 @@ msgstr "Color del borde"
 msgid "Bottom"
 msgstr "Abajo"
 
+msgid "Briefly describe the visual content."
+msgstr "Describa brevemente el contenido visual."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Busque en el equipo y seleccione el archivo apropiado."
 
@@ -382,6 +391,9 @@ msgstr "Centrar"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "Cambia el ancho del elemento. Por defecto el elemento tiene un ancho de 100% y se adapta al tamaño de cualquier pantalla. El ancho máximo es por defecto 1024px - esto también cambiará cuando se establece una personalización."
+
+msgid "Character limit reached"
+msgstr "Límite de caracteres alcanzado"
 
 msgid "chars"
 msgstr "caracteres"
