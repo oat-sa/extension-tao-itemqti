@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:37\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: hu\n"
@@ -28,6 +28,12 @@ msgstr " Erőforráshoz "
 
 msgid " or "
 msgstr " vagy "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "A %d alternatív szöveg(ek) 200 karakterre csonkolva lettek mentve."
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "A %d alternatív szöveg(ek) 200 karakterre csonkolódtak. Mentse el az elemet a változtatások megőrzéséhez."
 
 msgid "%d characters allowed"
 msgstr "%d karakter megengedett"
@@ -338,6 +344,9 @@ msgstr "Szegély színe"
 msgid "Bottom"
 msgstr "Alsó"
 
+msgid "Briefly describe the visual content."
+msgstr "Röviden ismertesse a vizuális tartalmat."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Böngésszen a számítógépén, és válassza ki a megfelelő fájlt."
 
@@ -382,6 +391,9 @@ msgstr "Központ"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "Módosítsa az elem szélességét. Alapértelmezés szerint az elem szélessége 100%, és alkalmazkodik bármely képernyő méretéhez. A maximális szélesség alapértelmezés szerint 1024 képpont - ez akkor is megváltozik, ha egyéni szélességet állít be a [ ]."
+
+msgid "Character limit reached"
+msgstr "Elérte a karakterkorlátot"
 
 msgid "chars"
 msgstr "karakterek"
