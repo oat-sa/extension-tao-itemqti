@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-28 08:58\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ja\n"
@@ -28,6 +28,12 @@ msgstr "リソース用"
 
 msgid " or "
 msgstr "｜"
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "%d 代替テキストを200文字に切り捨てて保存しました。"
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "%d 代替テキストは200文字に切り捨てられました。これらの変更を維持するには項目を保存してください。"
 
 msgid "%d characters allowed"
 msgstr "%d 文字以内"
@@ -338,6 +344,9 @@ msgstr "枠の色"
 msgid "Bottom"
 msgstr "下部"
 
+msgid "Briefly describe the visual content."
+msgstr "視覚的な内容を簡単に説明します。"
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "コンピュータを参照し、適切なファイルを選択してください"
 
@@ -382,6 +391,9 @@ msgstr "センター"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "アイテムの幅を変更します。デフォルトでは、幅は100％であらゆる画面サイズに適応します。最大幅はデフォルトで1024pxです。これはカスタム幅を設定した場合変更されます。"
+
+msgid "Character limit reached"
+msgstr "キャラクターの上限に達しました"
 
 msgid "chars"
 msgstr "文字"
