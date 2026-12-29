@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:37\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: lt\n"
@@ -28,6 +28,12 @@ msgstr " Resursui "
 
 msgid " or "
 msgstr " arba "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr ""
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr ""
 
 msgid "%d characters allowed"
 msgstr "%d galimi ženklai"
@@ -338,6 +344,9 @@ msgstr "Kraštinės spalva"
 msgid "Bottom"
 msgstr "Apačia"
 
+msgid "Briefly describe the visual content."
+msgstr ""
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Naršyk savo kompiuterį ir pasirink atitinkamą failą."
 
@@ -381,6 +390,9 @@ msgid "Center"
 msgstr "Centras"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
+msgstr ""
+
+msgid "Character limit reached"
 msgstr ""
 
 msgid "chars"

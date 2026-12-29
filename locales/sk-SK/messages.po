@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:37\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: sk\n"
@@ -28,6 +28,12 @@ msgstr " Pre zdroj "
 
 msgid " or "
 msgstr " alebo "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr ""
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "Alternatívny text %d bol skrátený na 200 znakov. Uložte položku, aby sa tieto zmeny zachovali."
 
 msgid "%d characters allowed"
 msgstr "Povolených je %d znakov"
@@ -338,6 +344,9 @@ msgstr "Farba orámovania"
 msgid "Bottom"
 msgstr "Dolný"
 
+msgid "Briefly describe the visual content."
+msgstr "Stručne opíšte vizuálny obsah."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Prehľadajte váš počítač a vyberte príslušný súbor."
 
@@ -382,6 +391,9 @@ msgstr "Vycentrovať"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "Zmeňte šírku položky. Predvolene má položka šírku 100 % a prispôsobí sa veľkosti ľubovoľnej obrazovky. Maximálna šírka je predvolene 1024 px – táto sa zmení aj po nastavení vlastnej hodnoty."
+
+msgid "Character limit reached"
+msgstr "Dosiahnutý limit znakov"
 
 msgid "chars"
 msgstr "znaky"

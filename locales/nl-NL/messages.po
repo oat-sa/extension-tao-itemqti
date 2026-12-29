@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:37\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: nl\n"
@@ -28,6 +28,12 @@ msgstr " Voor Bron "
 
 msgid " or "
 msgstr " of "
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "%d alternatieve tekst(en) werden ingekort tot 200 tekens en opgeslagen."
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "%d alternatieve tekst(en) zijn afgebroken naar 200 tekens. Sla het item op om deze wijzigingen te behouden."
 
 msgid "%d characters allowed"
 msgstr "%d tekens toegestaan"
@@ -338,6 +344,9 @@ msgstr "Randkleur"
 msgid "Bottom"
 msgstr "Onder"
 
+msgid "Briefly describe the visual content."
+msgstr "Beschrijf kort de visuele inhoud."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "Blader door uw computer en selecteer het juiste bestand"
 
@@ -382,6 +391,9 @@ msgstr "Centreren"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "Wijzig de breedte van het item. Standaard heeft het item een breedte van 100% en past zich aan de grootte van elk scherm aan. De maximale breedte is standaard 1024px - dit zal ook veranderen wanneer u een aangepast systeem instelt."
+
+msgid "Character limit reached"
+msgstr "Personage limiet bereikt"
 
 msgid "chars"
 msgstr "Tekens"
