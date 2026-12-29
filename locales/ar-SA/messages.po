@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: tao-open-source\n"
-"PO-Revision-Date: 2026-12-08 12:37\n"
+"PO-Revision-Date: 2026-12-29 09:28\n"
 "Last-Translator: TAO Translation Team <translation@tao.lu>\n"
 "MIME-Version: 1.0\n"
 "Language: ar\n"
@@ -28,6 +28,12 @@ msgstr "من أجل الموارد"
 
 msgid " or "
 msgstr "أو"
+
+msgid "%d alternative text(s) were truncated to 200 characters and saved."
+msgstr "تم اقتطاع نص (نصات) بديلة %d إلى 200 حرفًا وحفظها."
+
+msgid "%d alternative text(s) were truncated to 200 characters. Save the item to keep these changes."
+msgstr "%d تم اقتطاع نص (نصات) بديلة إلى 200 حرف. احفظ العنصر للحفاظ على هذه التغييرات."
 
 msgid "%d characters allowed"
 msgstr "مسموح بـ %d حرف"
@@ -338,6 +344,9 @@ msgstr "لون الحدود"
 msgid "Bottom"
 msgstr "الأسفل"
 
+msgid "Briefly describe the visual content."
+msgstr "وصف موجز للمحتوى المرئي."
+
 msgid "Browse your computer and select the appropriate file."
 msgstr "تصفح جهاز الكمبيوتر الخاص بك وحدد الملف المناسب."
 
@@ -382,6 +391,9 @@ msgstr "مركز"
 
 msgid "Change the width of the item. By default the item has a width of 100% and adapts to the size of any screen. The maximal width is by default 1024px - this will also change when you set a custom with."
 msgstr "قم بتغيير عرض العنصر. يبلغ عرض العنصر افتراضيا 100٪ ويتكيف مع حجم أي شاشة. الحد الأقصى للعرض هو افتراضيا 1024 بكسل - سيتغير هذا أيضا عند تعيين عرض مخصص."
+
+msgid "Character limit reached"
+msgstr "تم بلوغ حد الحرف"
 
 msgid "chars"
 msgstr "حرف"
